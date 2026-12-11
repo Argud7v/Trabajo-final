@@ -1,0 +1,21 @@
+﻿/*
+ * utilidades.h
+ * Funciones de apoyo para leer datos desde teclado y mostrar mensajes.
+ */
+
+#ifndef UTILIDADES_H
+#define UTILIDADES_H
+
+/* Configura la consola de Windows para usar UTF-8 (muestra tildes) */
+void configurar_consola(void);
+
+/* Muestra el mensaje y lee una linea de texto en destino */
+void leer_texto(const char *mensaje, char *destino, int tamanio);
+
+/* Muestra el mensaje y lee un numero entero. Devuelve -1 si no es valido */
+int leer_entero(const char *mensaje);
+
+/* Espera a que el usuario presione Enter */
+void pausar(void);
+
+#endif
