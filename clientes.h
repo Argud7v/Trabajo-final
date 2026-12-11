@@ -26,4 +26,11 @@ int cliente_correo_valido(const char *correo);
 void preparar_clave(Cliente *clave, const char *cedula);
 Cliente *buscar_cliente(const Abb *arbol, const char *cedula);
 
+/* Operaciones CRUD sobre el ABB de clientes (usan la consola) */
+void registrar_cliente(Abb *arbol);
+void consultar_cliente(const Abb *arbol);
+void modificar_cliente(Abb *arbol);
+void eliminar_cliente(Abb *arbol);
+void listar_clientes(const Abb *arbol);
+
 #endif

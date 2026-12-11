@@ -15,6 +15,9 @@ void leer_texto(const char *mensaje, char *destino, int tamanio);
 /* Muestra el mensaje y lee un numero entero. Devuelve -1 si no es valido */
 int leer_entero(const char *mensaje);
 
+/* Pide un texto que no puede quedar vacio */
+void leer_texto_obligatorio(const char *mensaje, char *destino, int tamanio);
+
 /* Espera a que el usuario presione Enter */
 void pausar(void);
 

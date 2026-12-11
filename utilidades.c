@@ -62,6 +62,16 @@ int leer_entero(const char *mensaje)
     return valor;
 }
 
+void leer_texto_obligatorio(const char *mensaje, char *destino, int tamanio)
+{
+    do {
+        leer_texto(mensaje, destino, tamanio);
+        if (destino[0] == '\0') {
+            printf("Este campo es obligatorio.\n");
+        }
+    } while (destino[0] == '\0');
+}
+
 void pausar(void)
 {
     char basura[10];
