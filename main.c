@@ -1,12 +1,15 @@
-﻿//Franklin Tuapante, Mateo Guillen, Proyecto Final Programacion 2
+﻿/*
+ * main.c
+ * Menu principal del sistema de gestion de la farmacia.
+ */
 
 #define _CRT_SECURE_NO_WARNINGS
 
 #include <stdio.h>
-#include "estructuras.h" // contiene el arbol abb, y la lista ligada
-#include "clientes.h" // estructura clientes y funciones de comparacion y validacion relacionadas
-#include "menus.h" // submenus para las opciones del emnu principal
-#include "utilidades.h" // lectura segura de texto y numeros, configuracion de la consola para mostrar ciertos caracteres
+#include "estructuras.h"
+#include "clientes.h"
+#include "menus.h"
+#include "utilidades.h"
 
 int main(void)
 {
@@ -25,6 +28,8 @@ int main(void)
         printf("\n===== FARMACIA =====\n");
         printf("1. Clientes\n");
         printf("2. Medicamentos (en construcción)\n");
+        printf("3. Atención al cliente y ventas (en construcción)\n");
+        printf("4. Estadísticas de ventas e inventario (en construcción)\n");
         printf("0. Salir\n");
         opcion = leer_entero("Seleccione una opción: ");
 
@@ -33,7 +38,15 @@ int main(void)
                 menu_clientes(clientes);
                 break;
             case 2:
-                printf("Este módulo todavía no está disponible.\n");
+                printf("Este módulo todavía no está disponible.\n"); // Medicamentos
+                pausar();
+                break;
+             case 3:
+                printf("Este módulo todavía no está disponible.\n"); // Atención al cliente y ventas
+                pausar();
+                break;
+             case 4:
+                printf("Este módulo todavía no está disponible.\n"); // Estadísticas de ventas e inventario
                 pausar();
                 break;
             case 0:
