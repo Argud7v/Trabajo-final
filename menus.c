@@ -12,20 +12,6 @@
 #include "clientes.h"
 #include "utilidades.h"
 
-/* Crea una clave temporal con la cedula para buscar en el ABB */
-static void preparar_clave(Cliente *clave, const char *cedula)
-{
-    memset(clave, 0, sizeof(Cliente));
-    strcpy(clave->cedula, cedula);
-}
-
-static Cliente *buscar_cliente(const Abb *arbol, const char *cedula)
-{
-    Cliente clave;
-    preparar_clave(&clave, cedula);
-    return (Cliente *)abb_buscar(arbol, &clave);
-}
-
 /* Pide una cedula valida. Devuelve 0 si el usuario presiona Enter para cancelar */
 static int pedir_cedula(const char *mensaje, char *destino)
 {

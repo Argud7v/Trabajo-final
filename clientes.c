@@ -64,3 +64,18 @@ int cliente_correo_valido(const char *correo)
     }
     return 1;
 }
+
+/* Crea una clave temporal con la cedula para buscar en el ABB */
+void preparar_clave(Cliente *clave, const char *cedula)
+{
+    memset(clave, 0, sizeof(Cliente));
+    strcpy(clave->cedula, cedula);
+}
+
+/* Busca un cliente por cedula en el ABB. Devuelve NULL si no existe */
+Cliente *buscar_cliente(const Abb *arbol, const char *cedula)
+{
+    Cliente clave;
+    preparar_clave(&clave, cedula);
+    return (Cliente *)abb_buscar(arbol, &clave);
+}
