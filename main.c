@@ -1,15 +1,12 @@
-﻿/*
- * main.c
- * Menu principal del sistema de gestion de la farmacia.
- */
+﻿//Franklin Tuapante, Mateo Guillen, Proyecto Final Programacion 2
 
 #define _CRT_SECURE_NO_WARNINGS
 
 #include <stdio.h>
-#include "estructuras.h"
-#include "clientes.h"
-#include "menus.h"
-#include "utilidades.h"
+#include "estructuras.h" // contiene el arbol abb, y la lista ligada
+#include "clientes.h" // estructura clientes y funciones de comparacion y validacion relacionadas
+#include "menus.h" // submenus para las opciones del emnu principal
+#include "utilidades.h" // lectura segura de texto y numeros, configuracion de la consola para mostrar ciertos caracteres
 
 int main(void)
 {
