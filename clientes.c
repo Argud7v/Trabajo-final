@@ -44,7 +44,7 @@ int cliente_cedula_valida(const char *cedula)
         return 0;
     }
     for (i = 0; i < 10; i++) {
-        if (!isdigit((unsigned char)cedula[i])) {
+        if (!isdigit((unsigned char)cedula[i])) { //verifica que la cedula solo tenga numeros
             return 0;
         }
     }
