@@ -1,27 +1,49 @@
 /*
  * medicamentos.c
- * Funciones del tipo Medicamento: mostrar, validar y el CRUD sobre el ABB.
+ * Funciones del tipo Medicamento: mostrar, validar y listar sobre el ABB.
  */
-
-
 
 #define _CRT_SECURE_NO_WARNINGS
 
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#include "utilidades.h"
-#include "clientes.h"
 #include "medicamentos.h"
 
-//prototipo de funciones
-void mostrarMedicamentos(Medicamento* medicamentos, int cantidad); //Muestra los medicamentos activos
-int medicamento_validar_cod_unico(const char *codigo); //Valida si el codigo unico de medicamento es valido
-int proovedor_validar_ruc(const char *ruc);  // Verifica que el ruc del proovedor sea valido
+/* Devuelve el nombre de la presentacion segun su numero */
+static const char *texto_presentacion(int presentacion)
+{
+    switch (presentacion) {
+        case 1:
+            return "Capsula";
+        case 2:
+            return "Tableta";
+        case 3:
+            return "Jarabe";
+        case 4:
+            return "Inyectable";
+        default:
+            return "Desconocida";
+    }
+}
 
+/* Muestra un medicamento como una fila de la tabla */
+void medicamento_mostrar(const void *dato)
+{
+    const Medicamento *medicamento = (const Medicamento *)dato;
 
-//Valida si el codigo unico de medicamento es valido
+    printf("| %-6s | %-20s | %-20s | %-12s | %-10s | %-10s | %8d | %-10s |\n",
+           medicamento->codigo_unico,
+           medicamento->nombre_comercial,
+           medicamento->principio_activo,
+           texto_presentacion(medicamento->presentacion),
+           medicamento->codigo_lote,
+           medicamento->codigo_proveedor,
+           medicamento->cantidad_existente,
+           medicamento->fecha_caducidad);
+}
+
+/* El codigo unico tiene 3 digitos numericos */
 int medicamento_validar_cod_unico(const char *codigo)
 {
     int i;
@@ -30,95 +52,48 @@ int medicamento_validar_cod_unico(const char *codigo)
         return 0;
     }
     for (i = 0; i < 3; i++) {
-        if (!isdigit((unsigned char)codigo[i])) { //verifica que el codigo solo contenga numeros
+        if (!isdigit((unsigned char)codigo[i])) { /* verifica que solo tenga numeros */
             return 0;
         }
     }
     return 1;
 }
 
-// Verifica que el ruc del proovedor sea valido
-int provedor_validar_ruc(const char *ruc)
+/* El RUC del proveedor tiene 13 digitos numericos */
+int proveedor_validar_ruc(const char *ruc)
 {
     int i;
 
     if (strlen(ruc) != 13) {
         return 0;
     }
-    for (i = 0; i < 3; i++) {
-        if (!isdigit((unsigned char)ruc[i])) { //verifica que el ruc solo contenga numeros
+    for (i = 0; i < 13; i++) {
+        if (!isdigit((unsigned char)ruc[i])) { /* verifica que solo tenga numeros */
             return 0;
         }
     }
     return 1;
 }
 
-// pide  y valida el ruc del provedor
-static int pedir_ruc(const char *mensaje, char *destino)
+/* Muestra el medicamento solo si esta activo (se usa al recorrer el ABB) */
+static void mostrar_si_activo(const void *dato)
 {
-    char entrada[50];
+    const Medicamento *medicamento = (const Medicamento *)dato;
 
-    while (1) {
-        leer_texto(mensaje, entrada, sizeof(entrada));
-        if (entrada[0] == '\0') {
-            return 0;
-        }
-        if (proovedor_validar_ruc(entrada)) {
-            strcpy(destino, entrada);
-            return 1;
-        }
-        printf("El ruc debe tener 13 dígitos. Enter vacio para cancelar.\n");
+    if (medicamento->activo) {
+        medicamento_mostrar(medicamento);
     }
 }
 
-static int pedir_codigo_unico(const char *mensaje, char *destino)
+/* Muestra los medicamentos activos ordenados por codigo unico */
+void listar_medicamentos(const Abb *arbol)
 {
-    char entrada[50];
-
-    while (1) {
-        leer_texto(mensaje, entrada, sizeof(entrada));
-        if (entrada[0] == '\0') {
-            return 0;
-        }
-        if (medicamento_validar_cod_unico(entrada)) {
-            strcpy(destino, entrada);
-            return 1;
-        }
-        printf("El codigo debe tener 3 dígitos. Enter vacio para cancelar.\n");
-    }
-}
-
-void registrar_medicamento(Abb *arbol)
-{
-    char codigo[11];
-    Medicamento medicamento;
-
-    printf("\n--- REGISTRAR MEDICAMENTO ---\n");
-    if (!pedir_codigo_unico("Codigo unico (10 dígitos): ", codigo)) {
-        printf("Operación cancelada.\n");
+    printf("\n--- LISTADO DE MEDICAMENTOS ---\n");
+    if (arbol->cantidad == 0) {
+        printf("No hay medicamentos registrados.\n");
         return;
     }
-
-    /*if (buscar_cliente(arbol, cedula) != NULL) {
-        printf("Ya existe un cliente con esa cédula.\n");
-        return;
-    }*/
-
-    medicamento = (Medicamento *)malloc(sizeof(Medicamento));
-    if (medicamento == NULL) {
-        printf("No hay memoria disponible.\n");
-        return;
-    }
-    memset(medicamento, 0, sizeof(Cliente));
-    strcpy(medicamento->codigo_unico, codigo);
-    leer_texto_obligatorio("Nombre comercial: ", medicamento->nombre_comercial, sizeof(medicamento->nombre_comercial));
-    
-    medicamentos->activo = 1;
-
-    if (abb_insertar(arbol, medicamento->codigo_unico, codigo)) {
-        printf("Medicamentos registrado correctamente.\n");
-    } else {
-        printf("No se pudo registrar el medicamento.\n");
-        free(medicamento);
-    }
+    printf("| Codigo | Nombre comercial     | Principio activo     | Presentacion | Lote       | Proveedor  | Cantidad | Caducidad  |\n");
+    printf("|--------|----------------------|----------------------|--------------|------------|------------|----------|------------|\n");
+    abb_mostrar_inorden(arbol, mostrar_si_activo);
 }
