@@ -13,6 +13,7 @@
                 "${workspaceFolder}/estructuras.c",
                 "${workspaceFolder}/utilidades.c",
                 "${workspaceFolder}/clientes.c",
+                "${workspaceFolder}/medicamentos.c",
                 "${workspaceFolder}/menus.c",
                 "-o",
                 "${workspaceFolder}/main.exe"

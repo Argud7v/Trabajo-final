@@ -10,16 +10,23 @@
 #include "clientes.h"
 #include "menus.h"
 #include "utilidades.h"
+#include "medicamentos.h"
 
 int main(void)
 {
     Abb *clientes;
+    Abb *medicamentos;
     int opcion;
 
     configurar_consola();
 
     clientes = abb_crear();
+    medicamentos = abb_crear();
     if (clientes == NULL) {
+        printf("No se pudo iniciar el sistema (sin memoria).\n");
+        return 1;
+    }
+    if (medicamentos == NULL) {
         printf("No se pudo iniciar el sistema (sin memoria).\n");
         return 1;
     }
@@ -27,7 +34,7 @@ int main(void)
     do {
         printf("\n===== FARMACIA =====\n");
         printf("1. Clientes\n");
-        printf("2. Medicamentos (en construcción)\n");
+        printf("2. Medicamentos\n");
         printf("3. Atención al cliente y ventas (en construcción)\n");
         printf("4. Estadísticas de ventas e inventario (en construcción)\n");
         printf("0. Salir\n");
@@ -38,8 +45,7 @@ int main(void)
                 menu_clientes(clientes);
                 break;
             case 2:
-                printf("Este módulo todavía no está disponible.\n"); // Medicamentos
-                pausar();
+                menu_medicamentos(medicamentos);
                 break;
              case 3:
                 printf("Este módulo todavía no está disponible.\n"); // Atención al cliente y ventas
@@ -58,5 +64,6 @@ int main(void)
     } while (opcion != 0);
 
     abb_liberar(clientes);
+    abb_liberar(medicamentos);
     return 0;
 }
