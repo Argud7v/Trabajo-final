@@ -15,16 +15,17 @@ typedef struct {
     char codigo_proveedor[20];
     int cantidad_existente;
     char fecha_caducidad[11]; // formato: dd/mm/yyyy
+    int activo; // 1=activo, 0=inactivo
 } Medicamento;
 
-
-
-
-
-
-
-
-
+typedef struct {
+    char nombre[50];
+    char direccion[100];
+    char telefono[20];
+    char correo[100];
+    char ruc[14];
+    char lote[20];
+} Proveedor;
 
 
 
