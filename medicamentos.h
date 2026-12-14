@@ -4,6 +4,7 @@
 #define MEDICAMENTOS_H
 
 #include "estructuras.h"
+#include "clientes.h"
 
 typedef struct {
     int codigo_unico[4];
