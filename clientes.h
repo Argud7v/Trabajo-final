@@ -18,12 +18,9 @@ typedef struct {
     int activo;             /* 1 = activo, 0 = inactivo */
 } Cliente;
 
-int cliente_comparar(const void *a, const void *b);
-void cliente_liberar(void *dato);
 void cliente_mostrar(const void *dato);
 int cliente_cedula_valida(const char *cedula);
 int cliente_correo_valido(const char *correo);
-void preparar_clave(Cliente *clave, const char *cedula);
 Cliente *buscar_cliente(const Abb *arbol, const char *cedula);
 
 /* Operaciones CRUD sobre el ABB de clientes (usan la consola) */

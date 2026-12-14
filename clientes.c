@@ -1,6 +1,6 @@
 ﻿/*
  * clientes.c
- * Funciones del tipo Cliente: comparar, liberar, mostrar, validar y el CRUD sobre el ABB.
+ * Funciones del tipo Cliente: mostrar, validar y el CRUD sobre el ABB.
  */
 
 #define _CRT_SECURE_NO_WARNINGS
@@ -11,19 +11,6 @@
 #include <ctype.h>
 #include "clientes.h"
 #include "utilidades.h"
-
-/* Compara dos clientes por cedula (sirve para el ABB) */
-int cliente_comparar(const void *a, const void *b)
-{
-    const Cliente *cliente_a = (const Cliente *)a;
-    const Cliente *cliente_b = (const Cliente *)b;
-    return strcmp(cliente_a->cedula, cliente_b->cedula);
-}
-
-void cliente_liberar(void *dato)
-{
-    free(dato);
-}
 
 void cliente_mostrar(const void *dato)
 {
@@ -68,19 +55,10 @@ int cliente_correo_valido(const char *correo)
     return 1;
 }
 
-/* Crea una clave temporal con la cedula para buscar en el ABB */
-void preparar_clave(Cliente *clave, const char *cedula)
-{
-    memset(clave, 0, sizeof(Cliente));
-    strcpy(clave->cedula, cedula);
-}
-
 /* Busca un cliente por cedula en el ABB. Devuelve NULL si no existe */
 Cliente *buscar_cliente(const Abb *arbol, const char *cedula)
 {
-    Cliente clave;
-    preparar_clave(&clave, cedula);
-    return (Cliente *)abb_buscar(arbol, &clave);
+    return (Cliente *)abb_buscar(arbol, cedula);
 }
 
 /* ---------- Ayudantes privados de la consola ---------- */
@@ -157,7 +135,7 @@ void registrar_cliente(Abb *arbol)
     pedir_correo(cliente->correo, sizeof(cliente->correo));
     cliente->activo = 1;
 
-    if (abb_insertar(arbol, cliente)) {
+    if (abb_insertar(arbol, cliente->cedula, cliente)) {
         printf("Cliente registrado correctamente.\n");
     } else {
         printf("No se pudo registrar el cliente.\n");
@@ -231,7 +209,6 @@ void eliminar_cliente(Abb *arbol)
 {
     char cedula[11];
     char confirmacion[10];
-    Cliente clave;
 
     printf("\n--- ELIMINAR CLIENTE ---\n");
     if (!pedir_cedula("Cédula del cliente a eliminar: ", cedula)) {
@@ -248,8 +225,7 @@ void eliminar_cliente(Abb *arbol)
         return;
     }
 
-    preparar_clave(&clave, cedula);
-    if (abb_eliminar(arbol, &clave)) {
+    if (abb_eliminar(arbol, cedula)) {
         printf("Cliente eliminado correctamente.\n");
     }
 }

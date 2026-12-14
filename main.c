@@ -18,7 +18,7 @@ int main(void)
 
     configurar_consola();
 
-    clientes = abb_crear(cliente_comparar, cliente_liberar);
+    clientes = abb_crear();
     if (clientes == NULL) {
         printf("No se pudo iniciar el sistema (sin memoria).\n");
         return 1;
