@@ -161,3 +161,53 @@ static int pedir_codigo_unico(const char *mensaje, char *destino)
         printf("El codigo debe tener 3 dígitos. Enter vacio para cancelar.\n");
     }
 }
+
+
+Medicamento *buscar_medicamento(const Abb *arbol, const char *codigo_unico)
+{
+    return (Medicamento *)abb_buscar(arbol, codigo_unico);
+}
+
+//busca el medicamento por codigo unico y lo muestra si existe
+void consultar_medicamento(const Abb *arbol)
+{
+    char codigo_unico[4];
+    Medicamento *medicamento;
+
+    printf("\n--- BUSCAR MEDICAMENTO ---\n");
+    if (!pedir_codigo_unico("Codigo unico a buscar: ", codigo_unico)) {
+        return;
+    }
+    medicamento = buscar_medicamento(arbol, codigo_unico);
+    if (medicamento == NULL) {
+        printf("No existe un medicamento con ese codigo unico.\n");
+    } else {
+        medicamento_mostrar(medicamento);
+    }
+}
+
+
+void eliminar_medicamento(Abb *arbol)
+{
+    char codigo_unico[4];
+    char confirmacion[10];
+
+    printf("\n--- ELIMINAR MEDICAMENTO ---\n");
+    if (!pedir_codigo_unico("Codigo unico del medicamento a eliminar: ", codigo_unico)) {
+        return;
+    }
+    if (buscar_medicamento(arbol, codigo_unico) == NULL) {
+        printf("No existe un medicamento con ese codigo unico.\n");
+        return;
+    }
+
+    leer_texto("¿Está seguro? Escriba s para confirmar: ", confirmacion, sizeof(confirmacion));
+    if (strcmp(confirmacion, "s") != 0 && strcmp(confirmacion, "S") != 0) {
+        printf("Eliminación cancelada.\n");
+        return;
+    }
+
+    if (abb_eliminar(arbol, codigo_unico)) {
+        printf("Medicamento eliminado correctamente.\n");
+    }
+}

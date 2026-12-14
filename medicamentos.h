@@ -40,6 +40,9 @@ int medicamento_codigo_valido(const char *codigo);
 int proveedor_ruc_valido(const char *ruc);
 static int pedir_ruc(const char *mensaje, char *destino);
 static int pedir_codigo_unico(const char *mensaje, char *destino);
+Medicamento *buscar_medicamento(const Abb *arbol, const char *codigo_unico);
+void consultar_medicamento(const Abb *arbol);
+void eliminar_medicamento(Abb *arbol);
 
 
 //operaciones ded CRUD sobre arbol ABB
