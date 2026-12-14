@@ -35,8 +35,12 @@ int medicamento_validar_cod_unico(const char *codigo);
 int proveedor_validar_ruc(const char *ruc);
 void listar_medicamentos(const Abb *arbol);int medicamento_validar_cod_unico(const char *codigo);
 int provedor_validar_ruc(const char *ruc);
+
+int medicamento_codigo_valido(const char *codigo);
+int proveedor_ruc_valido(const char *ruc);
 static int pedir_ruc(const char *mensaje, char *destino);
 static int pedir_codigo_unico(const char *mensaje, char *destino);
+
 
 //operaciones ded CRUD sobre arbol ABB
 
