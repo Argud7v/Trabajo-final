@@ -51,3 +51,45 @@ void menu_clientes(Abb *arbol)
         }
     } while (opcion != 0);
 }
+
+void menu_medicamentos(Abb *arbol)
+{
+    int opcion;
+
+    do {
+        printf("\n===== MENÚ MEDICAMENTOS =====\n");
+        printf("1. Registrar medicamento\n");
+        printf("2. Consultar medicamento\n");
+        printf("3. Modificar medicamento\n");
+        printf("4. Eliminar medicamento\n");
+        printf("5. Listar medicamentos\n");
+        printf("0. Volver al menú principal\n");
+        opcion = leer_entero("Seleccione una opción: ");
+
+        switch (opcion) {
+            case 1:
+                //registrar med
+                break;
+            case 2:
+                //consultar med
+                break;
+            case 3:
+                //modificar med
+                break;
+            case 4:
+                //eliminar med
+                break;
+            case 5:
+                //listar med
+                break;
+            case 0:
+                break;
+            default:
+                printf("Opción no válida.\n");
+        }
+
+        if (opcion != 0) {
+            pausar();
+        }
+    } while (opcion != 0);
+}
