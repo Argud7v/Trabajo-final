@@ -9,8 +9,8 @@
 
 #include "estructuras.h"
 
-typedef struct {
-    char codigo_unico[4];       // 3 digitos
+typedef struct Medicamento {
+    int codigo_unico[4];
     char nombre_comercial[50];
     char principio_activo[50];
     int presentacion;           // 1 = capsula, 2 = tableta, 3 = jarabe, 4 = inyectable 
@@ -33,6 +33,12 @@ typedef struct {
 void medicamento_mostrar(const void *dato);
 int medicamento_validar_cod_unico(const char *codigo);
 int proveedor_validar_ruc(const char *ruc);
-void listar_medicamentos(const Abb *arbol);
+void listar_medicamentos(const Abb *arbol);int medicamento_validar_cod_unico(const char *codigo);
+int provedor_validar_ruc(const char *ruc);
+static int pedir_ruc(const char *mensaje, char *destino);
+static int pedir_codigo_unico(const char *mensaje, char *destino);
+
+//operaciones ded CRUD sobre arbol ABB
+
 
 #endif
