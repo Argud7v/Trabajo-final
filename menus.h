@@ -14,4 +14,7 @@ void menu_clientes(Abb *arbol);
 /*Submenu CRUD de medicamentos*/
 void menu_medicamentos(Abb *arbol);
 
+//submenu de atencion al cliente y ventas
+void menu_atencion_cliente(void);
+
 #endif
