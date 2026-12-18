@@ -5,9 +5,6 @@
 #include "estructuras.h"
 #include "clientes.h"
 
-
-
-
 typedef struct Cliente_cola {
     Cliente *cliente;
     struct Cliente_cola *siguiente;
