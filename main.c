@@ -56,7 +56,7 @@ int main(void)
                 menu_medicamentos(medicamentos);
                 break;
              case 3:
-                printf("Este módulo todavía no está disponible.\n"); // Atención al cliente y ventas
+                menu_atencion_cliente(clientes, medicamentos, cola_atencion);
                 pausar();
                 break;
              case 4:
