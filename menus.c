@@ -12,7 +12,7 @@
 #include "medicamentos.h"
 #include "atencion.h"
 
-void menu_clientes(Abb *arbol)
+void menu_clientes(Abb *arbol, Cola *cola)
 {
     int opcion;
 
@@ -37,7 +37,7 @@ void menu_clientes(Abb *arbol)
                 modificar_cliente(arbol);
                 break;
             case 4:
-                eliminar_cliente(arbol);
+                eliminar_cliente(arbol, cola);
                 break;
             case 5:
                 listar_clientes(arbol);
@@ -121,6 +121,44 @@ void menu_atencion_cliente(Abb *arbol_clientes, Abb *arbol_medicamentos, Cola *c
                 break;
             case 4:
                 mostrar_cola(cola);
+                break;
+            case 0:
+                break;
+            default:
+                printf("Opción no válida.\n");
+        }
+
+        if (opcion != 0) {
+            pausar();
+        }
+    } while (opcion != 0);
+}
+
+void menu_ventas(Abb *arbol_clientes, Abb *arbol_medicamentos, Cliente *cliente){
+
+    int opcion;
+
+    do {
+        printf("\n===== MENÚ DE GESTIÓN DE VENTAS =====\n");
+        printf("1. Registrar venta\n");
+        printf("2. Consultar ventas\n");
+        printf("3. Registrar reserva de inventario\n");
+        printf("4. Historial de compras\n");
+        printf("0. Volver al menú principal\n");
+        opcion = leer_entero("Seleccione una opción: ");
+
+        switch (opcion) {
+            case 1:
+                //falta esto
+                break;
+            case 2:
+                
+                break;
+            case 3:
+                
+                break;
+            case 4:
+                
                 break;
             case 0:
                 break;
