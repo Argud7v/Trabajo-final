@@ -42,7 +42,7 @@ int main(void)
         printf("\n===== FARMACIA =====\n");
         printf("1. Clientes\n");
         printf("2. Medicamentos\n"); 
-        printf("3. Atención al cliente y ventas (en construcción)\n"); //comenzar esta parte
+        printf("3. Atención al cliente y ventas\n"); //comenzar esta parte
 
         printf("4. Estadísticas de ventas e inventario (en construcción)\n"); //falta iniciar todo
         printf("0. Salir\n");
@@ -50,14 +50,13 @@ int main(void)
 
         switch (opcion) {
             case 1:
-                menu_clientes(clientes);
+                menu_clientes(clientes, cola_atencion);
                 break;
             case 2:
                 menu_medicamentos(medicamentos);
                 break;
              case 3:
                 menu_atencion_cliente(clientes, medicamentos, cola_atencion);
-                pausar();
                 break;
              case 4:
                 printf("Este módulo todavía no está disponible.\n"); // Estadísticas de ventas e inventario
@@ -71,6 +70,7 @@ int main(void)
         }
     } while (opcion != 0);
 
+    liberar_cola(cola_atencion);
     abb_liberar(clientes);
     abb_liberar(medicamentos);
     return 0;
