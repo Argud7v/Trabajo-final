@@ -22,6 +22,7 @@ void cliente_mostrar(const void *dato);
 int cliente_cedula_valida(const char *cedula);
 int cliente_correo_valido(const char *correo);
 Cliente *buscar_cliente(const Abb *arbol, const char *cedula);
+int pedir_cedula(const char *mensaje, char *destino);
 
 /* Operaciones CRUD sobre el ABB de clientes (usan la consola) */
 void registrar_cliente(Abb *arbol);

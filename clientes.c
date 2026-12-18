@@ -64,7 +64,7 @@ Cliente *buscar_cliente(const Abb *arbol, const char *cedula)
 /* ---------- Ayudantes privados de la consola ---------- */
 
 /* Pide una cedula valida. Devuelve 0 si el usuario presiona Enter para cancelar */
-static int pedir_cedula(const char *mensaje, char *destino)
+int pedir_cedula(const char *mensaje, char *destino)
 {
     char entrada[50];
 
