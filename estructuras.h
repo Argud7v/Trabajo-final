@@ -55,4 +55,7 @@ int lista_eliminar(Lista *lista, const char *clave);
 void lista_mostrar(const Lista *lista, FuncionMostrar mostrar);
 void lista_liberar(Lista *lista);
 
+// La cola y sus funciones de uso estan definidas en atencion.h y.c
+// La pila y sus funciones de uso estan definidas en ventas.h y .c
+
 #endif
