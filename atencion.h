@@ -5,20 +5,31 @@
 #include "estructuras.h"
 #include "clientes.h"
 
-typedef struct colaCliente {
 
-    char cedula[11];
-    struct colaCliente *siguiente;
-} colaCliente;
+
+
+typedef struct Cliente_cola {
+    Cliente *cliente;
+    struct Cliente_cola *siguiente;
+    
+} Cliente_cola;
 
 
 /* ---------- COLA ---------- */
 
-typedef struct {
-    Cliente *primer_cliente;
-    Cliente *ultimo_cliente;
+typedef struct{
+    Cliente_cola *primer_cliente;
+    Cliente_cola *ultimo_cliente;
 } Cola;
 
+
+// Funciones para manejar la cola de clientes
 Cola *cola_crear(void);
+int agregar_cliente_a_cola(Cola *cola, Cliente *cliente);
+void encolar_cliente(Abb *arbol_clientes, Cola *cola);
+void consultar_siguiente_turno(const Cola *cola);
+void mostrar_cola(const Cola *cola);
+void liberar_cola(Cola *cola);
+
 
 #endif // ATENCION_H

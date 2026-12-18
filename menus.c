@@ -10,6 +10,7 @@
 #include "clientes.h"
 #include "utilidades.h"
 #include "medicamentos.h"
+#include "atencion.h"
 
 void menu_clientes(Abb *arbol)
 {
@@ -95,7 +96,7 @@ void menu_medicamentos(Abb *arbol)
     } while (opcion != 0);
 }
 
-void menu_atencion_cliente(void){
+void menu_atencion_cliente(Abb *arbol_clientes, Abb *arbol_medicamentos, Cola *cola){
 
     int opcion;
 
@@ -110,17 +111,17 @@ void menu_atencion_cliente(void){
 
         switch (opcion) {
             case 1:
-                
+                //falta esto
                 break;
             case 2:
-                
+                encolar_cliente(arbol_clientes, cola);
                 break;
             case 3:
-                
+                consultar_siguiente_turno(cola);
                 break;
             case 4:
+                mostrar_cola(cola);
                 break;
-
             case 0:
                 break;
             default:

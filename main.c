@@ -11,17 +11,20 @@
 #include "menus.h"
 #include "utilidades.h"
 #include "medicamentos.h"
+#include "atencion.h"
 
 int main(void)
 {
     Abb *clientes;
     Abb *medicamentos;
+    Cola *cola_atencion;
     int opcion;
-
+    
     configurar_consola();
 
     clientes = abb_crear();
     medicamentos = abb_crear();
+    cola_atencion = cola_crear();
     if (clientes == NULL) {
         printf("No se pudo iniciar el sistema (sin memoria).\n");
         return 1;
@@ -30,13 +33,18 @@ int main(void)
         printf("No se pudo iniciar el sistema (sin memoria).\n");
         return 1;
     }
+    if (cola_atencion == NULL) {
+        printf("No se pudo iniciar el sistema (sin memoria).\n");
+        return 1;
+    }
 
     do {
         printf("\n===== FARMACIA =====\n");
         printf("1. Clientes\n");
-        printf("2. Medicamentos\n");
-        printf("3. Atención al cliente y ventas (en construcción)\n");
-        printf("4. Estadísticas de ventas e inventario (en construcción)\n");
+        printf("2. Medicamentos\n"); 
+        printf("3. Atención al cliente y ventas (en construcción)\n"); //comenzar esta parte
+
+        printf("4. Estadísticas de ventas e inventario (en construcción)\n"); //falta iniciar todo
         printf("0. Salir\n");
         opcion = leer_entero("Seleccione una opción: ");
 

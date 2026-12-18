@@ -7,6 +7,7 @@
 #define MENUS_H
 
 #include "estructuras.h"
+#include "atencion.h"
 
 /* Submenu de mantenimiento (CRUD) de clientes. El arbol lo crea y libera main */
 void menu_clientes(Abb *arbol);
@@ -15,6 +16,6 @@ void menu_clientes(Abb *arbol);
 void menu_medicamentos(Abb *arbol);
 
 //submenu de atencion al cliente y ventas
-void menu_atencion_cliente(void);
+void menu_atencion_cliente(Abb *arbol_clientes, Abb *arbol_medicamentos, Cola *cola);
 
 #endif
