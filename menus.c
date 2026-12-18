@@ -94,3 +94,41 @@ void menu_medicamentos(Abb *arbol)
         }
     } while (opcion != 0);
 }
+
+void menu_atencion_cliente(void){
+
+    int opcion;
+
+    do {
+        printf("\n===== MENÚ ATENCIÓN AL CLIENTE =====\n");
+        printf("1. Atender primer cliente de la cola\n");
+        printf("2. Encolar nuevo cliente\n");
+        printf("3. Consultar el siguiente turno\n");
+        printf("4. Mostrar cola de clientes\n");
+        printf("0. Volver al menú principal\n");
+        opcion = leer_entero("Seleccione una opción: ");
+
+        switch (opcion) {
+            case 1:
+                
+                break;
+            case 2:
+                
+                break;
+            case 3:
+                
+                break;
+            case 4:
+                break;
+
+            case 0:
+                break;
+            default:
+                printf("Opción no válida.\n");
+        }
+
+        if (opcion != 0) {
+            pausar();
+        }
+    } while (opcion != 0);
+}
