@@ -11,6 +11,7 @@
 #include <ctype.h>
 #include "clientes.h"
 #include "utilidades.h"
+#include "atencion.h"
 
 void cliente_mostrar(const void *dato)
 {
@@ -205,8 +206,9 @@ void modificar_cliente(Abb *arbol)
     printf("Cliente modificado correctamente.\n");
 }
 
-void eliminar_cliente(Abb *arbol)
+void eliminar_cliente(Abb *arbol, Cola *cola)
 {
+    Cliente *cliente;
     char cedula[11];
     char confirmacion[10];
 
@@ -214,7 +216,8 @@ void eliminar_cliente(Abb *arbol)
     if (!pedir_cedula("Cédula del cliente a eliminar: ", cedula)) {
         return;
     }
-    if (buscar_cliente(arbol, cedula) == NULL) {
+    cliente = buscar_cliente(arbol, cedula);
+    if (cliente == NULL) {
         printf("No existe un cliente con esa cédula.\n");
         return;
     }
@@ -225,6 +228,7 @@ void eliminar_cliente(Abb *arbol)
         return;
     }
 
+    quitar_cliente_de_cola(cola, cliente);
     if (abb_eliminar(arbol, cedula)) {
         printf("Cliente eliminado correctamente.\n");
     }

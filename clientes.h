@@ -24,11 +24,13 @@ int cliente_correo_valido(const char *correo);
 Cliente *buscar_cliente(const Abb *arbol, const char *cedula);
 int pedir_cedula(const char *mensaje, char *destino);
 
+struct Cola; /* definida en atencion.h */
+
 /* Operaciones CRUD sobre el ABB de clientes (usan la consola) */
 void registrar_cliente(Abb *arbol);
 void consultar_cliente(const Abb *arbol);
 void modificar_cliente(Abb *arbol);
-void eliminar_cliente(Abb *arbol);
+void eliminar_cliente(Abb *arbol, struct Cola *cola);
 void listar_clientes(const Abb *arbol);
 
 #endif

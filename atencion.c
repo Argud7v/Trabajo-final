@@ -45,6 +45,7 @@ int agregar_cliente_a_cola(Cola *cola, Cliente *cliente)
         cola->ultimo_cliente->siguiente = nuevo_cliente;
         cola->ultimo_cliente = nuevo_cliente;
     }
+    nuevo_cliente->cliente = cliente;
     nuevo_cliente->siguiente = NULL; // Asegurarse de que el siguiente del nuevo último sea NULL
 
     return 1; // Éxito
@@ -64,10 +65,12 @@ void encolar_cliente(Abb *arbol_clientes, Cola *cola)
        Cliente *cliente = buscar_cliente(arbol_clientes, cedula);
     if (cliente != NULL) {
 
-        if (agregar_cliente_a_cola(cola, cliente) == 1) {
+        if (cliente->activo == 0) {
+            printf("El cliente está inactivo y no puede ser encolado.\n");
+        } else if (agregar_cliente_a_cola(cola, cliente) == 1) {
             printf("Cliente encolado correctamente.\n");
         } else {
-            printf("El cliente está inactivo y no puede ser encolado.\n");
+            printf("No se pudo encolar el cliente.\n");
         }
     } else {
         printf("No existe un cliente con esa cédula.\n");
@@ -100,6 +103,36 @@ void mostrar_cola(const Cola *cola)
     while (actual != NULL) {
         cliente_mostrar(actual->cliente);
         actual = actual->siguiente;
+    }
+}
+
+/* Saca de la cola todos los turnos de un cliente (se usa antes de eliminarlo) */
+void quitar_cliente_de_cola(Cola *cola, const Cliente *cliente)
+{
+    Cliente_cola *actual;
+    Cliente_cola *anterior = NULL;
+
+    if (cola == NULL || cliente == NULL) {
+        return;
+    }
+
+    actual = cola->primer_cliente;
+    while (actual != NULL) {
+        Cliente_cola *siguiente = actual->siguiente;
+        if (actual->cliente == cliente) {
+            if (anterior == NULL) {
+                cola->primer_cliente = siguiente;
+            } else {
+                anterior->siguiente = siguiente;
+            }
+            if (cola->ultimo_cliente == actual) {
+                cola->ultimo_cliente = anterior;
+            }
+            free(actual);
+        } else {
+            anterior = actual;
+        }
+        actual = siguiente;
     }
 }
 

@@ -49,6 +49,7 @@ int proveedor_validar_ruc(const char *ruc);
 int medicamento_fecha_valida(const char *fecha);
 int pedir_ruc(const char *mensaje, char *destino);
 void lote_mostrar(const void *dato);
+
 Medicamento *buscar_medicamento(const Abb *arbol, const char *codigo_unico);
 
 /* Operaciones CRUD sobre el ABB de medicamentos (usan la consola) */

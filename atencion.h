@@ -5,6 +5,9 @@
 #include "estructuras.h"
 #include "clientes.h"
 
+
+
+
 typedef struct Cliente_cola {
     Cliente *cliente;
     struct Cliente_cola *siguiente;
@@ -14,7 +17,7 @@ typedef struct Cliente_cola {
 
 /* ---------- COLA ---------- */
 
-typedef struct{
+typedef struct Cola {
     Cliente_cola *primer_cliente;
     Cliente_cola *ultimo_cliente;
 } Cola;
@@ -26,6 +29,7 @@ int agregar_cliente_a_cola(Cola *cola, Cliente *cliente);
 void encolar_cliente(Abb *arbol_clientes, Cola *cola);
 void consultar_siguiente_turno(const Cola *cola);
 void mostrar_cola(const Cola *cola);
+void quitar_cliente_de_cola(Cola *cola, const Cliente *cliente);
 void liberar_cola(Cola *cola);
 
 
