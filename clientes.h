@@ -9,6 +9,8 @@
 
 #include "estructuras.h"
 
+struct Venta; /* definida en ventas.h */
+
 typedef struct {
     char cedula[11];
     char nombre[100];
@@ -16,6 +18,7 @@ typedef struct {
     char telefono[20];
     char correo[100];
     int activo;             /* 1 = activo, 0 = inactivo */
+    struct Venta *tope_ventas;  /* tope de la pila de ventas del cliente (NULL = sin compras) */
 } Cliente;
 
 void cliente_mostrar(const void *dato);

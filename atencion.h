@@ -30,6 +30,7 @@ void encolar_cliente(Abb *arbol_clientes, Cola *cola);
 void consultar_siguiente_turno(const Cola *cola);
 void mostrar_cola(const Cola *cola);
 void quitar_cliente_de_cola(Cola *cola, const Cliente *cliente);
+Cliente *atender_primer_cliente(Cola *cola);
 void liberar_cola(Cola *cola);
 
 

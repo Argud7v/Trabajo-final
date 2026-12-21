@@ -12,6 +12,7 @@
 #include "clientes.h"
 #include "utilidades.h"
 #include "atencion.h"
+#include "ventas.h"
 
 void cliente_mostrar(const void *dato)
 {
@@ -135,6 +136,7 @@ void registrar_cliente(Abb *arbol)
     leer_texto_obligatorio("Teléfono: ", cliente->telefono, sizeof(cliente->telefono));
     pedir_correo(cliente->correo, sizeof(cliente->correo));
     cliente->activo = 1;
+    cliente->tope_ventas = NULL;
 
     if (abb_insertar(arbol, cliente->cedula, cliente)) {
         printf("Cliente registrado correctamente.\n");
@@ -229,6 +231,7 @@ void eliminar_cliente(Abb *arbol, Cola *cola)
     }
 
     quitar_cliente_de_cola(cola, cliente);
+    liberar_ventas_cliente(cliente);
     if (abb_eliminar(arbol, cedula)) {
         printf("Cliente eliminado correctamente.\n");
     }

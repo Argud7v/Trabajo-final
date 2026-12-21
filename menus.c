@@ -11,6 +11,8 @@
 #include "utilidades.h"
 #include "medicamentos.h"
 #include "atencion.h"
+#include "ventas.h"
+
 
 void menu_clientes(Abb *arbol, Cola *cola)
 {
@@ -99,6 +101,7 @@ void menu_medicamentos(Abb *arbol)
 void menu_atencion_cliente(Abb *arbol_clientes, Abb *arbol_medicamentos, Cola *cola){
 
     int opcion;
+    Cliente *cliente_atendido;
 
     do {
         printf("\n===== MENÚ ATENCIÓN AL CLIENTE =====\n");
@@ -111,7 +114,13 @@ void menu_atencion_cliente(Abb *arbol_clientes, Abb *arbol_medicamentos, Cola *c
 
         switch (opcion) {
             case 1:
-                //falta esto
+                cliente_atendido = atender_primer_cliente(cola);
+                if (cliente_atendido == NULL) {
+                    printf("No hay clientes en la cola.\n");
+                } else {
+                    printf("\nAtendiendo a: %s (%s)\n", cliente_atendido->nombre, cliente_atendido->cedula);
+                    menu_ventas(arbol_clientes, arbol_medicamentos, cliente_atendido);
+                }
                 break;
             case 2:
                 encolar_cliente(arbol_clientes, cola);
@@ -149,7 +158,7 @@ void menu_ventas(Abb *arbol_clientes, Abb *arbol_medicamentos, Cliente *cliente)
 
         switch (opcion) {
             case 1:
-                //falta esto
+                registrar_venta(arbol_medicamentos, cliente);
                 break;
             case 2:
                 
@@ -158,7 +167,7 @@ void menu_ventas(Abb *arbol_clientes, Abb *arbol_medicamentos, Cliente *cliente)
                 
                 break;
             case 4:
-                
+                mostrar_historial_cliente(cliente);
                 break;
             case 0:
                 break;

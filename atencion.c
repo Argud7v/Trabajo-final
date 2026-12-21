@@ -136,6 +136,25 @@ void quitar_cliente_de_cola(Cola *cola, const Cliente *cliente)
     }
 }
 
+/* Saca al primer cliente de la cola y lo devuelve (NULL si la cola esta vacia) */
+Cliente *atender_primer_cliente(Cola *cola)
+{
+    Cliente_cola *primero;
+    Cliente *cliente;
+
+    if (cola == NULL || cola->primer_cliente == NULL) {
+        return NULL;
+    }
+    primero = cola->primer_cliente;
+    cliente = primero->cliente;
+    cola->primer_cliente = primero->siguiente;
+    if (cola->primer_cliente == NULL) {
+        cola->ultimo_cliente = NULL;
+    }
+    free(primero);
+    return cliente;
+}
+
 void liberar_cola(Cola *cola)
 {
     if (cola == NULL) {
