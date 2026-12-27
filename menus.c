@@ -19,13 +19,27 @@ void menu_clientes(Abb *arbol, Cola *cola)
     int opcion;
 
     do {
-        printf("\n===== MENÚ CLIENTES =====\n");
-        printf("1. Registrar cliente\n");
-        printf("2. Consultar cliente\n");
-        printf("3. Modificar cliente\n");
-        printf("4. Eliminar cliente\n");
-        printf("5. Listar clientes\n");
-        printf("0. Volver al menú principal\n");
+        printf("\n");
+        printf("  +================================================================+\n");
+        printf("  |                                                                |\n");
+        printf("  |                 ____ _ _            _                          |\n");
+        printf("  |                / ___| (_) ___ _ __ | |_ ___  ___               |\n");
+        printf("  |               | |   | | |/ _ \\ '_ \\| __/ _ \\/ __|              |\n");
+        printf("  |               | |___| | |  __/ | | | ||  __/\\__ \\              |\n");
+        printf("  |                \\____|_|_|\\___|_| |_|\\__\\___||___/              |\n");
+        printf("  |                                                                |\n");
+        printf("  +----------------------------------------------------------------+\n");
+        printf("  |                                                                |\n");
+        printf("  |   [1] Registrar cliente                                        |\n");
+        printf("  |   [2] Consultar cliente                                        |\n");
+        printf("  |   [3] Modificar cliente                                        |\n");
+        printf("  |   [4] Eliminar cliente                                         |\n");
+        printf("  |   [5] Listar clientes                                          |\n");
+        printf("  |                                                                |\n");
+        printf("  |   ----------------------------------------------------------   |\n");
+        printf("  |   [0] Volver al menú principal                                 |\n");
+        printf("  |                                                                |\n");
+        printf("  +================================================================+\n");
         opcion = leer_entero("Seleccione una opción: ");
 
         switch (opcion) {
@@ -61,13 +75,28 @@ void menu_medicamentos(Abb *arbol)
     int opcion;
 
     do {
-        printf("\n===== MENÚ MEDICAMENTOS =====\n");
-        printf("1. Registrar medicamento\n");
-        printf("2. Consultar medicamento\n");
-        printf("3. Modificar medicamento\n");
-        printf("4. Eliminar medicamento\n");
-        printf("5. Listar medicamentos\n");
-        printf("0. Volver al menú principal\n");
+        printf("\n");
+        printf("  +======================================================================+\n");
+        printf("  |                                                                      |\n");
+        printf("  |    __  __          _ _                                _              |\n");
+        printf("  |   |  \\/  | ___  __| (_) ___ __ _ _ __ ___   ___ _ __ | |_ ___  ___   |\n");
+        printf("  |   | |\\/| |/ _ \\/ _` | |/ __/ _` | '_ ` _ \\ / _ \\ '_ \\| __/ _ \\/ __|  |\n");
+        printf("  |   | |  | |  __/ (_| | | (_| (_| | | | | | |  __/ | | | || (_) \\__ \\  |\n");
+        printf("  |   |_|  |_|\\___|\\__,_|_|\\___\\__,_|_| |_| |_|\\___|_| |_|\\__\\___/|___/  |\n");
+        printf("  |                                                                      |\n");
+        printf("  +----------------------------------------------------------------------+\n");
+        printf("  |                                                                      |\n");
+        printf("  |   [1] Registrar medicamento                                          |\n");
+        printf("  |   [2] Consultar medicamento                                          |\n");
+        printf("  |   [3] Modificar medicamento                                          |\n");
+        printf("  |   [4] Eliminar medicamento                                           |\n");
+        printf("  |   [5] Listar medicamentos                                            |\n");
+        printf("  |                                                                      |\n");
+        printf("  |   ----------------------------------------------------------------   |\n");
+        printf("  |   [0] Volver al menú principal                                       |\n");
+        printf("  |                                                                      |\n");
+        printf("  +======================================================================+\n");
+        printf("\n");
         opcion = leer_entero("Seleccione una opción: ");
 
         switch (opcion) {
@@ -104,12 +133,32 @@ void menu_atencion_cliente(Abb *arbol_clientes, Abb *arbol_medicamentos, Cola *c
     Cliente *cliente_atendido;
 
     do {
-        printf("\n===== MENÚ ATENCIÓN AL CLIENTE =====\n");
-        printf("1. Atender primer cliente de la cola\n");
-        printf("2. Encolar nuevo cliente\n");
-        printf("3. Consultar el siguiente turno\n");
-        printf("4. Mostrar cola de clientes\n");
-        printf("0. Volver al menú principal\n");
+        printf("\n");
+        printf("  +================================================================+\n");
+        printf("  |                                                                |\n");
+        printf("  |           _   _                  _                     _       |\n");
+        printf("  |          / \\ | |_ ___ _ __   ___(_) ___  _ __     __ _| |      |\n");
+        printf("  |         / _ \\| __/ _ \\ '_ \\ / __| |/ _ \\| '_ \\   / _` | |      |\n");
+        printf("  |        / ___ \\ ||  __/ | | | (__| | (_) | | | | | (_| | |      |\n");
+        printf("  |       /_/   \\_\\__\\___|_| |_|\\___|_|\\___/|_| |_|  \\__,_|_|      |\n");
+        printf("  |                                                                |\n");
+        printf("  |                    ___| (_) ___ _ __ | |_ ___                  |\n");
+        printf("  |                   / __| | |/ _ \\ '_ \\| __/ _ \\                 |\n");
+        printf("  |                  | (__| | |  __/ | | | ||  __/                 |\n");
+        printf("  |                   \\___|_|_|\\___|_| |_|\\__\\___|                 |\n");
+        printf("  |                                                                |\n");
+        printf("  +----------------------------------------------------------------+\n");
+        printf("  |                                                                |\n");
+        printf("  |   [1] Atender primer cliente de la cola                        |\n");
+        printf("  |   [2] Encolar nuevo cliente                                    |\n");
+        printf("  |   [3] Consultar el siguiente turno                             |\n");
+        printf("  |   [4] Mostrar cola de clientes                                 |\n");
+        printf("  |                                                                |\n");
+        printf("  |   ----------------------------------------------------------   |\n");
+        printf("  |   [0] Volver al menú principal                                 |\n");
+        printf("  |                                                                |\n");
+        printf("  +================================================================+\n");
+        printf("\n");
         opcion = leer_entero("Seleccione una opción: ");
 
         switch (opcion) {
@@ -148,12 +197,27 @@ void menu_ventas(Abb *arbol_clientes, Abb *arbol_medicamentos, Cliente *cliente)
     int opcion;
 
     do {
-        printf("\n===== MENÚ DE GESTIÓN DE VENTAS =====\n");
-        printf("1. Registrar venta\n");
-        printf("2. Consultar ventas\n");
-        printf("3. Registrar reserva de inventario\n");
-        printf("4. Historial de compras\n");
-        printf("0. Volver al menú principal\n");
+        printf("\n");
+        printf("  +================================================================+\n");
+        printf("  |                                                                |\n");
+        printf("  |                 __     __         _                            |\n");
+        printf("  |                 \\ \\   / /__ _ __ | |_ __ _ ___                 |\n");
+        printf("  |                  \\ \\ / / _ \\ '_ \\| __/ _` / __|                |\n");
+        printf("  |                   \\ V /  __/ | | | || (_| \\__ \\                |\n");
+        printf("  |                    \\_/ \\___|_| |_|\\__\\__,_|___/                |\n");
+        printf("  |                                                                |\n");
+        printf("  +----------------------------------------------------------------+\n");
+        printf("  |                                                                |\n");
+        printf("  |   [1] Registrar venta                                          |\n");
+        printf("  |   [2] Consultar ventas                                         |\n");
+        printf("  |   [3] Registrar reserva de inventario                          |\n");
+        printf("  |   [4] Historial de compras                                     |\n");
+        printf("  |                                                                |\n");
+        printf("  |   ----------------------------------------------------------   |\n");
+        printf("  |   [0] Volver al menú principal                                 |\n");
+        printf("  |                                                                |\n");
+        printf("  +================================================================+\n");
+        printf("\n");
         opcion = leer_entero("Seleccione una opción: ");
 
         switch (opcion) {
