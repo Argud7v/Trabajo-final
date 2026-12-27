@@ -39,13 +39,29 @@ int main(void)
     }
 
     do {
-        printf("\n===== FARMACIA =====\n");
-        printf("1. Clientes\n");
-        printf("2. Medicamentos\n"); 
-        printf("3. Atención al cliente y ventas\n"); //comenzar esta parte
-
-        printf("4. Estadísticas de ventas e inventario (en construcción)\n"); //falta iniciar todo
-        printf("0. Salir\n");
+        printf("\n");
+        printf("  +================================================================+\n");
+        printf("  |                                                                |\n");
+        printf("  |          _____                           ____ _                |\n");
+        printf("  |         |  ___|_ _ _ __ _ __ ___   __ _ / ___(_) __ _          |\n");
+        printf("  |         | |_ / _` | '__| '_ ` _ \\ / _` | |   | |/ _` |         |\n");
+        printf("  |         |  _| (_| | |  | | | | | | (_| | |___| | (_| |         |\n");
+        printf("  |         |_|  \\__,_|_|  |_| |_| |_|\\__,_|\\____|_|\\__,_|         |\n");
+        printf("  |                                                                |\n");
+        printf("  +----------------------------------------------------------------+\n");
+        printf("  |                         MENÚ PRINCIPAL                         |\n");
+        printf("  +----------------------------------------------------------------+\n");
+        printf("  |                                                                |\n");
+        printf("  |   [1] Clientes                                                 |\n");
+        printf("  |   [2] Medicamentos                                             |\n");
+        printf("  |   [3] Atención al cliente y ventas                             |\n");
+        printf("  |   [4] Estadísticas de ventas e inventario (en construcción)    |\n");
+        printf("  |                                                                |\n");
+        printf("  |   ----------------------------------------------------------   |\n");
+        printf("  |   [0] Salir                                                    |\n");
+        printf("  |                                                                |\n");
+        printf("  +================================================================+\n");
+        printf("\n  Seleccione una opción: ");
         opcion = leer_entero("Seleccione una opción: ");
 
         switch (opcion) {
