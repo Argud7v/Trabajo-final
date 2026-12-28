@@ -209,9 +209,9 @@ void menu_ventas(Abb *arbol_clientes, Abb *arbol_medicamentos, Cliente *cliente)
         printf("  +----------------------------------------------------------------+\n");
         printf("  |                                                                |\n");
         printf("  |   [1] Registrar venta                                          |\n");
-        printf("  |   [2] Consultar ventas                                         |\n");
-        printf("  |   [3] Registrar reserva de inventario                          |\n");
-        printf("  |   [4] Historial de compras                                     |\n");
+     //   printf("  |   [2] Consultar ventas                                         |\n"); no se incluye esta funcion por ser redundante
+        printf("  |   [2] Registrar reserva de inventario                          |\n");
+        printf("  |   [3] Historial de compras                                     |\n");
         printf("  |                                                                |\n");
         printf("  |   ----------------------------------------------------------   |\n");
         printf("  |   [0] Volver al menú principal                                 |\n");
@@ -228,9 +228,6 @@ void menu_ventas(Abb *arbol_clientes, Abb *arbol_medicamentos, Cliente *cliente)
                 
                 break;
             case 3:
-                
-                break;
-            case 4:
                 mostrar_historial_cliente(cliente);
                 break;
             case 0:
