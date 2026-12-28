@@ -18,7 +18,7 @@ void menu_medicamentos(Abb *arbol);
 //submenu de atencion al cliente y ventas
 void menu_atencion_cliente(Abb *arbol_clientes, Abb *arbol_medicamentos, Cola *cola);
 
-//submnenu de ventas (no implementado)
+//submenu de ventas
 void menu_ventas(Abb *arbol_clientes, Abb *arbol_medicamentos, Cliente *cliente);
 
 #endif

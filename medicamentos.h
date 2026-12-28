@@ -15,6 +15,7 @@ typedef struct Medicamento {
     char principio_activo[50];
     int presentacion;           // 1 = capsula, 2 = tableta, 3 = jarabe, 4 = inyectable 
     int cantidad_existente;
+    int cantidad_reservada;     /* unidades apartadas por los clientes */
     int activo;                 /* 1 = activo, 0 = inactivo */
     Lista *lista_lotes;            /* lista de lotes asociados al medicamento */
 } Medicamento;

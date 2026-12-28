@@ -192,14 +192,17 @@ int proveedor_correo_valido(const char *correo)
 
 
 /* Pide la fecha de caducidad hasta que sea valida */
-static void pedir_fecha(char *destino, int tamanio)
+static void pedir_fecha(char *destino)
 {
+    char entrada[50];
+
     do {
-        leer_texto_obligatorio("Fecha de caducidad (dd/mm/aaaa): ", destino, tamanio);
-        if (!medicamento_fecha_valida(destino)) {
+        leer_texto_obligatorio("Fecha de caducidad (dd/mm/aaaa): ", entrada, sizeof(entrada));
+        if (!medicamento_fecha_valida(entrada)) {
             printf("Fecha no valida. Use el formato dd/mm/aaaa.\n");
         }
-    } while (!medicamento_fecha_valida(destino));
+    } while (!medicamento_fecha_valida(entrada));
+    strcpy(destino, entrada);
 }
 
 /* Pide la presentacion hasta que sea un numero entre 1 y 4 */
@@ -287,7 +290,7 @@ static int agregar_lote(Medicamento *medicamento)
 
     leer_texto_obligatorio("Telefono del proveedor: ", lote->telefono_proveedor, sizeof(lote->telefono_proveedor));
 
-    pedir_fecha(lote->fecha_caducidad, sizeof(lote->fecha_caducidad));
+    pedir_fecha(lote->fecha_caducidad);
     if (!menu_proveedor_lote(lote->codigo_proveedor)) {
         printf("Lote cancelado.\n");
         free(lote);
@@ -459,6 +462,11 @@ void eliminar_medicamento(Abb *arbol)
     medicamento = buscar_medicamento(arbol, codigo_unico);
     if (medicamento == NULL) {
         printf("No existe un medicamento con ese codigo unico.\n");
+        return;
+    }
+
+    if (medicamento->cantidad_reservada > 0) {
+        printf("El medicamento tiene reservas pendientes y no se puede eliminar.\n");
         return;
     }
 

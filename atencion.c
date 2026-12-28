@@ -37,7 +37,7 @@ int agregar_cliente_a_cola(Cola *cola, Cliente *cliente)
 
 
     if (cola->ultimo_cliente == NULL) {
-        // La cola está vacía, agregar el primer cliente
+        // La cola esta vacia, agregar el primer cliente
         cola->primer_cliente = nuevo_cliente;
         cola->ultimo_cliente = nuevo_cliente;
     } else {
@@ -46,9 +46,9 @@ int agregar_cliente_a_cola(Cola *cola, Cliente *cliente)
         cola->ultimo_cliente = nuevo_cliente;
     }
     nuevo_cliente->cliente = cliente;
-    nuevo_cliente->siguiente = NULL; // Asegurarse de que el siguiente del nuevo último sea NULL
+    nuevo_cliente->siguiente = NULL; // Asegurarse de que el siguiente del nuevo ultimo sea NULL
 
-    return 1; // Éxito
+    return 1; // Exito
 }
 
 void encolar_cliente(Abb *arbol_clientes, Cola *cola)

@@ -224,6 +224,11 @@ void eliminar_cliente(Abb *arbol, Cola *cola)
         return;
     }
 
+    if (cliente->reservas != NULL && cliente->reservas->cantidad > 0) {
+        printf("El cliente tiene reservas pendientes y no se puede eliminar.\n");
+        return;
+    }
+
     leer_texto("¿Está seguro? Escriba s para confirmar: ", confirmacion, sizeof(confirmacion));
     if (strcmp(confirmacion, "s") != 0 && strcmp(confirmacion, "S") != 0) {
         printf("Eliminación cancelada.\n");
@@ -232,6 +237,7 @@ void eliminar_cliente(Abb *arbol, Cola *cola)
 
     quitar_cliente_de_cola(cola, cliente);
     liberar_ventas_cliente(cliente);
+    lista_liberar(cliente->reservas);
     if (abb_eliminar(arbol, cedula)) {
         printf("Cliente eliminado correctamente.\n");
     }

@@ -19,6 +19,7 @@ typedef struct {
     char correo[100];
     int activo;             /* 1 = activo, 0 = inactivo */
     struct Venta *tope_ventas;  /* tope de la pila de ventas del cliente (NULL = sin compras) */
+    Lista *reservas;        /* reservas del cliente (NULL = sin reservas) */
 } Cliente;
 
 void cliente_mostrar(const void *dato);

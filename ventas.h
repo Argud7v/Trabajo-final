@@ -29,6 +29,12 @@ typedef struct Venta {
     struct Venta *venta_sig;  /* venta anterior del mismo cliente (debajo en la pila) */
 } Venta;
 
+/* Unidades apartadas por un cliente (clave = codigo del medicamento) */
+typedef struct Reserva {
+    char codigo_medicamento[4];
+    int cantidad;
+} Reserva;
+
 /* ---------- PILA DE VENTAS DEL CLIENTE ---------- */
 void apilar_venta(Cliente *cliente, Venta *venta);
 void liberar_ventas_cliente(Cliente *cliente);
@@ -37,5 +43,8 @@ void liberar_ventas_cliente(Cliente *cliente);
 void venta_mostrar(const Venta *venta);
 void registrar_venta(Abb *arbol_medicamentos, Cliente *cliente);
 void mostrar_historial_cliente(const Cliente *cliente);
+void registrar_reserva_inventario(Abb *arbol_medicamentos, Cliente *cliente);
+void cancelar_reserva_inventario(Abb *arbol_medicamentos, Cliente *cliente);
+void vender_reserva_inventario(Abb *arbol_medicamentos, Cliente *cliente);
 
 #endif

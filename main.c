@@ -76,7 +76,7 @@ int main(void)
                 menu_atencion_cliente(clientes, medicamentos, cola_atencion);
                 break;
              case 4:
-                printf("Este módulo todavía no está disponible.\n"); // Estadísticas de ventas e inventario
+                printf("Este módulo todavía no está disponible.\n"); // Estadisticas de ventas e inventario
                 pausar();
                 break;
             case 0:
