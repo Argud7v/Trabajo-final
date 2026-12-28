@@ -13,7 +13,7 @@
 void menu_clientes(Abb *arbol, Cola *cola);
 
 /*Submenu CRUD de medicamentos*/
-void menu_medicamentos(Abb *arbol);
+void menu_medicamentos(Abb *arbol, const Abb *arbol_clientes, Lista *proveedores);
 
 //submenu de atencion al cliente y ventas
 void menu_atencion_cliente(Abb *arbol_clientes, Abb *arbol_medicamentos, Cola *cola);

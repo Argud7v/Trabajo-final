@@ -9,6 +9,8 @@
 
 
 typedef struct Cliente_cola {
+    int numero_turno;
+    char fecha_turno[11];   /* formato: dd/mm/aaaa */
     Cliente *cliente;
     struct Cliente_cola *siguiente;
     
@@ -20,6 +22,7 @@ typedef struct Cliente_cola {
 typedef struct Cola {
     Cliente_cola *primer_cliente;
     Cliente_cola *ultimo_cliente;
+    int contador_turnos;    /* numero del ultimo turno entregado */
 } Cola;
 
 

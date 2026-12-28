@@ -11,6 +11,7 @@
 #include <ctype.h>
 #include "medicamentos.h"
 #include "utilidades.h"
+#include "ventas.h"
 
 /* Devuelve el nombre de la presentacion segun su numero */
 static const char *texto_presentacion(int presentacion)
@@ -34,11 +35,12 @@ void medicamento_mostrar(const void *dato)
 {
     const Medicamento *medicamento = (const Medicamento *)dato;
 
-    printf("| %-6s | %-20s | %-20s | %-12s | %8d |\n",
+    printf("| %-6s | %-20s | %-20s | %-12s | %8.2f | %8d |\n",
            medicamento->codigo_unico,
            medicamento->nombre_comercial,
            medicamento->principio_activo,
            texto_presentacion(medicamento->presentacion),
+           medicamento->precio_unitario,
            medicamento->cantidad_existente);
 
     /* Debajo del medicamento se muestran sus lotes */
@@ -57,8 +59,33 @@ void lote_mostrar(const void *dato)
     printf("|        Lote: %-12s Caducidad: %-10s Proveedor (RUC): %-13s Cantidad: %d\n",
            lote->codigo_lote,
            lote->fecha_caducidad,
-           lote->codigo_proveedor,
+           lote->proveedor->ruc,
            lote->cantidad);
+}
+
+/* Un lote esta caducado si su fecha es anterior a la fecha del sistema */
+int lote_caducado(const Lotes *lote)
+{
+    char hoy[11];
+
+    fecha_actual(hoy);
+    return fecha_a_numero(lote->fecha_caducidad) < fecha_a_numero(hoy);
+}
+
+/* Suma las unidades de los lotes no caducados (las que se pueden vender) */
+int medicamento_stock_disponible(const Medicamento *medicamento)
+{
+    const NodoLista *nodo;
+    const Lotes *lote;
+    int disponibles = 0;
+
+    for (nodo = medicamento->lista_lotes->cabeza; nodo != NULL; nodo = nodo->siguiente) {
+        lote = (const Lotes *)nodo->dato;
+        if (!lote_caducado(lote)) {
+            disponibles += lote->cantidad;
+        }
+    }
+    return disponibles;
 }
 
 /* El codigo unico tiene 3 digitos numericos */
@@ -111,8 +138,8 @@ void listar_medicamentos(const Abb *arbol)
         printf("No hay medicamentos registrados.\n");
         return;
     }
-    printf("| Codigo | Nombre comercial     | Principio activo     | Presentacion | Cantidad |\n");
-    printf("|--------|----------------------|----------------------|--------------|----------|\n");
+    printf("| Codigo | Nombre comercial     | Principio activo     | Presentacion | Precio   | Cantidad |\n");
+    printf("|--------|----------------------|----------------------|--------------|----------|----------|\n");
     abb_mostrar_inorden(arbol, mostrar_si_activo);
 }
 
@@ -219,6 +246,31 @@ static int pedir_presentacion(void)
     return presentacion;
 }
 
+/* Convierte el texto a precio. Devuelve -1 si no es un numero mayor que 0 */
+static double texto_a_precio(const char *texto)
+{
+    char *fin;
+    double precio = strtod(texto, &fin);
+
+    return (*fin == '\0' && precio > 0) ? precio : -1;
+}
+
+/* Pide el precio hasta que sea un numero mayor que 0 */
+static double pedir_precio(void)
+{
+    char texto[30];
+    double precio;
+
+    do {
+        leer_texto_obligatorio("Precio unitario: ", texto, sizeof(texto));
+        precio = texto_a_precio(texto);
+        if (precio < 0) {
+            printf("Precio no valido. Ingrese un numero mayor que 0 (ejemplo: 2.50).\n");
+        }
+    } while (precio < 0);
+    return precio;
+}
+
 /* Pide la cantidad hasta que sea un numero mayor o igual a 0 */
 static int pedir_cantidad(void)
 {
@@ -246,22 +298,46 @@ static void actualizar_texto(const char *etiqueta, char *campo, int tamanio)
     }
 }
 
-/* Pequenio menu para asociar el proveedor al lote: solo se ingresa y valida el RUC.
-   Devuelve 0 si el usuario cancela */
-static int menu_proveedor_lote(char *ruc_destino)
+/* Pide el RUC y devuelve su proveedor. Si no esta en la lista, pide sus datos y lo agrega.
+   Devuelve NULL si el usuario cancela */
+static Proveedor *obtener_proveedor(Lista *proveedores)
 {
+    char ruc[14];
+    Proveedor *proveedor;
+
     printf("\n  -- PROVEEDOR DEL LOTE --\n");
-    printf("  Ingrese el RUC del proveedor (13 digitos).\n");
-    if (!pedir_ruc("  RUC del proveedor (Enter para cancelar): ", ruc_destino)) {
-        return 0;
+    if (!pedir_ruc("  RUC del proveedor (13 digitos, Enter para cancelar): ", ruc)) {
+        return NULL;
     }
-    printf("  Proveedor %s asociado al lote.\n", ruc_destino);
-    return 1;
+    proveedor = (Proveedor *)lista_buscar(proveedores, ruc);
+    if (proveedor == NULL) {
+        printf("  Proveedor nuevo: ingrese sus datos.\n");
+        proveedor = (Proveedor *)malloc(sizeof(Proveedor));
+        if (proveedor == NULL) {
+            printf("No hay memoria disponible.\n");
+            return NULL;
+        }
+        strcpy(proveedor->ruc, ruc);
+        leer_texto_obligatorio("  Nombre o razon social: ", proveedor->nombre, sizeof(proveedor->nombre));
+        leer_texto_obligatorio("  Telefono: ", proveedor->telefono, sizeof(proveedor->telefono));
+        leer_texto_obligatorio("  Correo: ", proveedor->correo, sizeof(proveedor->correo));
+        while (!proveedor_correo_valido(proveedor->correo)) {
+            printf("  Correo no valido (debe tener @ y un punto despues).\n");
+            leer_texto_obligatorio("  Correo: ", proveedor->correo, sizeof(proveedor->correo));
+        }
+        if (!lista_agregar_final(proveedores, proveedor->ruc, proveedor)) {
+            printf("No se pudo registrar el proveedor.\n");
+            free(proveedor);
+            return NULL;
+        }
+    }
+    printf("  Proveedor %s asociado al lote.\n", proveedor->nombre);
+    return proveedor;
 }
 
 /* Pide los datos de un lote nuevo y lo agrega a la lista del medicamento.
    Suma la cantidad del lote a la cantidad existente. Devuelve 1 si se agrego */
-static int agregar_lote(Medicamento *medicamento)
+static int agregar_lote(Medicamento *medicamento, Lista *proveedores)
 {
     Lotes *lote;
 
@@ -279,23 +355,13 @@ static int agregar_lote(Medicamento *medicamento)
         free(lote);
         return 0;
     }
-    leer_texto_obligatorio("Nombre del proveedor: ", lote->nombre_proveedor, sizeof(lote->nombre_proveedor));
-    leer_texto_obligatorio("Mail del proveedor: ", lote->correo_proveedor, sizeof(lote->correo_proveedor));
-    
-    if (!proveedor_correo_valido(lote->correo_proveedor)) {
-        printf("El mail del proveedor no es valido.\n");
-        free(lote);
-        return 0;
-    }
-
-    leer_texto_obligatorio("Telefono del proveedor: ", lote->telefono_proveedor, sizeof(lote->telefono_proveedor));
-
-    pedir_fecha(lote->fecha_caducidad);
-    if (!menu_proveedor_lote(lote->codigo_proveedor)) {
+    lote->proveedor = obtener_proveedor(proveedores);
+    if (lote->proveedor == NULL) {
         printf("Lote cancelado.\n");
         free(lote);
         return 0;
     }
+    pedir_fecha(lote->fecha_caducidad);
     lote->cantidad = pedir_cantidad();
 
     if (!lista_agregar_final(medicamento->lista_lotes, lote->codigo_lote, lote)) {
@@ -322,7 +388,7 @@ Medicamento *buscar_medicamento(const Abb *arbol, const char *codigo_unico)
     return (Medicamento *)abb_buscar(arbol, codigo_unico);
 }
 
-void registrar_medicamento(Abb *arbol)
+void registrar_medicamento(Abb *arbol, Lista *proveedores)
 {
     char codigo_unico[4];
     Medicamento *medicamento;
@@ -347,6 +413,7 @@ void registrar_medicamento(Abb *arbol)
     leer_texto_obligatorio("Nombre comercial: ", medicamento->nombre_comercial, sizeof(medicamento->nombre_comercial));
     leer_texto_obligatorio("Principio activo: ", medicamento->principio_activo, sizeof(medicamento->principio_activo));
     medicamento->presentacion = pedir_presentacion();
+    medicamento->precio_unitario = pedir_precio();
     medicamento->cantidad_existente = 0;
     medicamento->activo = 1;
 
@@ -360,7 +427,7 @@ void registrar_medicamento(Abb *arbol)
     /* Todo medicamento se registra con al menos un lote */
     printf("Debe registrar al menos un lote.\n");
     do {
-        agregar_lote(medicamento);
+        agregar_lote(medicamento, proveedores);
     } while (medicamento->lista_lotes->cantidad == 0 || desea_otro_lote());
 
     if (abb_insertar(arbol, medicamento->codigo_unico, medicamento)) {
@@ -373,7 +440,7 @@ void registrar_medicamento(Abb *arbol)
 }
 
 /* El codigo unico no se cambia porque es la clave del ABB */
-void modificar_medicamento(Abb *arbol)
+void modificar_medicamento(Abb *arbol, Lista *proveedores)
 {
     char codigo_unico[4];
     char entrada[50];
@@ -402,6 +469,14 @@ void modificar_medicamento(Abb *arbol)
         printf("Presentacion no valida, se mantiene la anterior.\n");
     }
 
+    printf("Precio actual: %.2f\n", medicamento->precio_unitario);
+    leer_texto("Nuevo precio (Enter para mantener): ", entrada, sizeof(entrada));
+    if (texto_a_precio(entrada) > 0) {
+        medicamento->precio_unitario = texto_a_precio(entrada);
+    } else if (entrada[0] != '\0') {
+        printf("Precio no valido, se mantiene el anterior.\n");
+    }
+
     /* Los lotes solo se pueden agregar; la cantidad se actualiza sola */
     printf("Cantidad existente actual: %d\n", medicamento->cantidad_existente);
     printf("Lotes actuales:\n");
@@ -413,7 +488,7 @@ void modificar_medicamento(Abb *arbol)
     leer_texto("Desea agregar un lote nuevo? (s/n): ", entrada, sizeof(entrada));
     if (strcmp(entrada, "s") == 0 || strcmp(entrada, "S") == 0) {
         do {
-            agregar_lote(medicamento);
+            agregar_lote(medicamento, proveedores);
         } while (desea_otro_lote());
     }
 
@@ -449,7 +524,8 @@ void consultar_medicamento(const Abb *arbol)
 }
 
 
-void eliminar_medicamento(Abb *arbol)
+/* Solo se borra si no tiene existencias, ventas ni reservas; si no, queda inactivo */
+void eliminar_medicamento(Abb *arbol, const Abb *arbol_clientes)
 {
     char codigo_unico[4];
     char confirmacion[10];
@@ -465,14 +541,16 @@ void eliminar_medicamento(Abb *arbol)
         return;
     }
 
-    if (medicamento->cantidad_reservada > 0) {
-        printf("El medicamento tiene reservas pendientes y no se puede eliminar.\n");
-        return;
-    }
-
     leer_texto("¿Está seguro? Escriba s para confirmar: ", confirmacion, sizeof(confirmacion));
     if (strcmp(confirmacion, "s") != 0 && strcmp(confirmacion, "S") != 0) {
         printf("Eliminación cancelada.\n");
+        return;
+    }
+
+    if (medicamento->cantidad_existente > 0 ||
+        medicamento_tiene_referencias(arbol_clientes, codigo_unico)) {
+        medicamento->activo = 0;
+        printf("Tiene existencias, ventas o reservas: se marco como inactivo.\n");
         return;
     }
 
@@ -482,5 +560,24 @@ void eliminar_medicamento(Abb *arbol)
 
     if (abb_eliminar(arbol, codigo_unico)) {
         printf("Medicamento eliminado correctamente.\n");
+    }
+}
+
+
+/* Libera los lotes de cada medicamento del subarbol */
+static void liberar_lotes(NodoAbb *raiz)
+{
+    if (raiz != NULL) {
+        liberar_lotes(raiz->izq);
+        liberar_lotes(raiz->der);
+        lista_liberar(((Medicamento *)raiz->dato)->lista_lotes);
+    }
+}
+
+void liberar_medicamentos(Abb *arbol)
+{
+    if (arbol != NULL) {
+        liberar_lotes(arbol->raiz);
+        abb_liberar(arbol);
     }
 }

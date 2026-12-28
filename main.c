@@ -18,6 +18,7 @@ int main(void)
     Abb *clientes;
     Abb *medicamentos;
     Cola *cola_atencion;
+    Lista *proveedores;
     int opcion;
     
     configurar_consola();
@@ -25,6 +26,7 @@ int main(void)
     clientes = abb_crear();
     medicamentos = abb_crear();
     cola_atencion = cola_crear();
+    proveedores = lista_crear();
     if (clientes == NULL) {
         printf("No se pudo iniciar el sistema (sin memoria).\n");
         return 1;
@@ -34,6 +36,10 @@ int main(void)
         return 1;
     }
     if (cola_atencion == NULL) {
+        printf("No se pudo iniciar el sistema (sin memoria).\n");
+        return 1;
+    }
+    if (proveedores == NULL) {
         printf("No se pudo iniciar el sistema (sin memoria).\n");
         return 1;
     }
@@ -70,7 +76,7 @@ int main(void)
                 menu_clientes(clientes, cola_atencion);
                 break;
             case 2:
-                menu_medicamentos(medicamentos);
+                menu_medicamentos(medicamentos, clientes, proveedores);
                 break;
              case 3:
                 menu_atencion_cliente(clientes, medicamentos, cola_atencion);
@@ -88,7 +94,8 @@ int main(void)
     } while (opcion != 0);
 
     liberar_cola(cola_atencion);
-    abb_liberar(clientes);
-    abb_liberar(medicamentos);
+    liberar_clientes(clientes);
+    liberar_medicamentos(medicamentos);
+    lista_liberar(proveedores);
     return 0;
 }

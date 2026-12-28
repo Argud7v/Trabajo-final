@@ -208,6 +208,7 @@ void modificar_cliente(Abb *arbol)
     printf("Cliente modificado correctamente.\n");
 }
 
+/* Si tiene compras o reservas no se borra, para no perder las ventas: queda inactivo */
 void eliminar_cliente(Abb *arbol, Cola *cola)
 {
     Cliente *cliente;
@@ -224,11 +225,6 @@ void eliminar_cliente(Abb *arbol, Cola *cola)
         return;
     }
 
-    if (cliente->reservas != NULL && cliente->reservas->cantidad > 0) {
-        printf("El cliente tiene reservas pendientes y no se puede eliminar.\n");
-        return;
-    }
-
     leer_texto("¿Está seguro? Escriba s para confirmar: ", confirmacion, sizeof(confirmacion));
     if (strcmp(confirmacion, "s") != 0 && strcmp(confirmacion, "S") != 0) {
         printf("Eliminación cancelada.\n");
@@ -236,8 +232,13 @@ void eliminar_cliente(Abb *arbol, Cola *cola)
     }
 
     quitar_cliente_de_cola(cola, cliente);
-    liberar_ventas_cliente(cliente);
-    lista_liberar(cliente->reservas);
+    if (cliente->tope_ventas != NULL ||
+        (cliente->reservas != NULL && cliente->reservas->cantidad > 0)) {
+        cliente->activo = 0;
+        printf("Tiene compras o reservas: se marco como inactivo.\n");
+        return;
+    }
+    liberar_reservas_cliente(cliente);
     if (abb_eliminar(arbol, cedula)) {
         printf("Cliente eliminado correctamente.\n");
     }
@@ -252,4 +253,24 @@ void listar_clientes(const Abb *arbol)
     }
     abb_mostrar_inorden(arbol, cliente_mostrar);
     printf("Total de clientes: %d\n", arbol->cantidad);
+}
+
+
+/* Libera las ventas y reservas de cada cliente del subarbol */
+static void liberar_datos_clientes(NodoAbb *raiz)
+{
+    if (raiz != NULL) {
+        liberar_datos_clientes(raiz->izq);
+        liberar_datos_clientes(raiz->der);
+        liberar_ventas_cliente((Cliente *)raiz->dato);
+        liberar_reservas_cliente((Cliente *)raiz->dato);
+    }
+}
+
+void liberar_clientes(Abb *arbol)
+{
+    if (arbol != NULL) {
+        liberar_datos_clientes(arbol->raiz);
+        abb_liberar(arbol);
+    }
 }

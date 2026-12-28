@@ -37,4 +37,7 @@ void modificar_cliente(Abb *arbol);
 void eliminar_cliente(Abb *arbol, struct Cola *cola);
 void listar_clientes(const Abb *arbol);
 
+/* Libera el arbol de clientes junto con sus ventas y reservas */
+void liberar_clientes(Abb *arbol);
+
 #endif

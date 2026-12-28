@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include "utilidades.h"
 
 #ifdef _WIN32
@@ -70,6 +71,23 @@ void leer_texto_obligatorio(const char *mensaje, char *destino, int tamanio)
             printf("Este campo es obligatorio.\n");
         }
     } while (destino[0] == '\0');
+}
+
+void fecha_actual(char *destino)
+{
+    time_t ahora = time(NULL);
+
+    strftime(destino, 11, "%d/%m/%Y", localtime(&ahora));
+}
+
+int fecha_a_numero(const char *fecha)
+{
+    int dia = 0;
+    int mes = 0;
+    int anio = 0;
+
+    sscanf(fecha, "%d/%d/%d", &dia, &mes, &anio);
+    return anio * 10000 + mes * 100 + dia;
 }
 
 void pausar(void)

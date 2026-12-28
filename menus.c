@@ -70,7 +70,7 @@ void menu_clientes(Abb *arbol, Cola *cola)
     } while (opcion != 0);
 }
 
-void menu_medicamentos(Abb *arbol)
+void menu_medicamentos(Abb *arbol, const Abb *arbol_clientes, Lista *proveedores)
 {
     int opcion;
 
@@ -101,16 +101,16 @@ void menu_medicamentos(Abb *arbol)
 
         switch (opcion) {
             case 1:
-                registrar_medicamento(arbol);
+                registrar_medicamento(arbol, proveedores);
                 break;
             case 2:
                 consultar_medicamento(arbol);
                 break;
             case 3:
-                modificar_medicamento(arbol);
+                modificar_medicamento(arbol, proveedores);
                 break;
             case 4:
-                eliminar_medicamento(arbol);
+                eliminar_medicamento(arbol, arbol_clientes);
                 break;
             case 5:
                 listar_medicamentos(arbol);
@@ -209,11 +209,11 @@ void menu_ventas(Abb *arbol_clientes, Abb *arbol_medicamentos, Cliente *cliente)
         printf("  +----------------------------------------------------------------+\n");
         printf("  |                                                                |\n");
         printf("  |   [1] Registrar venta                                          |\n");
-     //   printf("  |   [2] Consultar ventas                                         |\n"); no se incluye esta funcion por ser redundante
         printf("  |   [2] Registrar reserva de inventario                          |\n");
         printf("  |   [3] Historial de compras                                     |\n");
         printf("  |   [4] Cancelar reserva de inventario                           |\n");
         printf("  |   [5] Vender reserva de inventario                             |\n");
+        printf("  |   [6] Consultar venta por numero                               |\n");
         printf("  |                                                                |\n");
         printf("  |   ----------------------------------------------------------   |\n");
         printf("  |   [0] Volver al menú anterior                                  |\n");
@@ -233,10 +233,13 @@ void menu_ventas(Abb *arbol_clientes, Abb *arbol_medicamentos, Cliente *cliente)
                 mostrar_historial_cliente(cliente);
                 break;
             case 4:
-                cancelar_reserva_inventario(arbol_medicamentos, cliente);
+                cancelar_reserva_inventario(cliente);
                 break;
             case 5:
                 vender_reserva_inventario(arbol_medicamentos, cliente);
+                break;
+            case 6:
+                consultar_venta(arbol_clientes);
                 break;
             case 0:
                 break;

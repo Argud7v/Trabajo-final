@@ -15,6 +15,7 @@ Cola *cola_crear(void) {
     if (cola != NULL) {
         cola->primer_cliente = NULL;
         cola->ultimo_cliente = NULL;
+        cola->contador_turnos = 0;
     }
     return cola;
    
@@ -45,6 +46,9 @@ int agregar_cliente_a_cola(Cola *cola, Cliente *cliente)
         cola->ultimo_cliente->siguiente = nuevo_cliente;
         cola->ultimo_cliente = nuevo_cliente;
     }
+    cola->contador_turnos++;
+    nuevo_cliente->numero_turno = cola->contador_turnos;
+    fecha_actual(nuevo_cliente->fecha_turno);
     nuevo_cliente->cliente = cliente;
     nuevo_cliente->siguiente = NULL; // Asegurarse de que el siguiente del nuevo ultimo sea NULL
 
@@ -68,7 +72,7 @@ void encolar_cliente(Abb *arbol_clientes, Cola *cola)
         if (cliente->activo == 0) {
             printf("El cliente está inactivo y no puede ser encolado.\n");
         } else if (agregar_cliente_a_cola(cola, cliente) == 1) {
-            printf("Cliente encolado correctamente.\n");
+            printf("Cliente encolado correctamente. Turno N. %d\n", cola->contador_turnos);
         } else {
             printf("No se pudo encolar el cliente.\n");
         }
@@ -87,6 +91,8 @@ void consultar_siguiente_turno(const Cola *cola)
 
     Cliente *cliente = cola->primer_cliente->cliente;
     printf("\n--- SIGUIENTE TURNO ---\n");
+    printf("Turno N. %d   Fecha: %s\n", cola->primer_cliente->numero_turno,
+           cola->primer_cliente->fecha_turno);
     cliente_mostrar(cliente);
 }
 
@@ -101,6 +107,7 @@ void mostrar_cola(const Cola *cola)
     printf("\n--- COLA DE CLIENTES ---\n");
     Cliente_cola *actual = cola->primer_cliente;
     while (actual != NULL) {
+        printf("Turno N. %d   Fecha: %s\n", actual->numero_turno, actual->fecha_turno);
         cliente_mostrar(actual->cliente);
         actual = actual->siguiente;
     }

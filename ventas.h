@@ -12,10 +12,12 @@
 #include "medicamentos.h"
 #include "clientes.h"
 
-/* Una linea del detalle: se guarda en la lista de la venta (clave = codigo) */
+/* Una linea del detalle: se guarda en la lista de la venta (clave = codigo).
+   Si se usan varios lotes de un medicamento, hay una linea por lote */
 typedef struct DetalleVenta {
     char codigo_medicamento[4];
     char nombre_medicamento[50];
+    char codigo_lote[20];
     int cantidad;
     double precio_unitario;
 } DetalleVenta;
@@ -29,22 +31,34 @@ typedef struct Venta {
     struct Venta *venta_sig;  /* venta anterior del mismo cliente (debajo en la pila) */
 } Venta;
 
-/* Unidades apartadas por un cliente (clave = codigo del medicamento) */
-typedef struct Reserva {
+/* Medicamento y cantidad pedidos en una venta o reserva (clave = codigo) */
+typedef struct Pedido {
     char codigo_medicamento[4];
     int cantidad;
+} Pedido;
+
+/* Se guarda en la lista de reservas del cliente (clave = codigo_reserva) */
+typedef struct Reserva {
+    char codigo_reserva[4];   /* 3 digitos */
+    char fecha_reserva[11];   /* formato: dd/mm/aaaa */
+    Lista *medicamentos;      /* lista de Pedido */
 } Reserva;
 
 /* ---------- PILA DE VENTAS DEL CLIENTE ---------- */
 void apilar_venta(Cliente *cliente, Venta *venta);
 void liberar_ventas_cliente(Cliente *cliente);
+void liberar_reservas_cliente(Cliente *cliente);
 
 /* ---------- OPERACIONES (usan la consola) ---------- */
 void venta_mostrar(const Venta *venta);
 void registrar_venta(Abb *arbol_medicamentos, Cliente *cliente);
+void consultar_venta(const Abb *arbol_clientes);
 void mostrar_historial_cliente(const Cliente *cliente);
 void registrar_reserva_inventario(Abb *arbol_medicamentos, Cliente *cliente);
-void cancelar_reserva_inventario(Abb *arbol_medicamentos, Cliente *cliente);
+void cancelar_reserva_inventario(Cliente *cliente);
 void vender_reserva_inventario(Abb *arbol_medicamentos, Cliente *cliente);
+
+/* Devuelve 1 si el medicamento aparece en alguna venta o reserva */
+int medicamento_tiene_referencias(const Abb *arbol_clientes, const char *codigo);
 
 #endif

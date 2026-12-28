@@ -18,6 +18,12 @@ int leer_entero(const char *mensaje);
 /* Pide un texto que no puede quedar vacio */
 void leer_texto_obligatorio(const char *mensaje, char *destino, int tamanio);
 
+/* Copia en destino la fecha del sistema (dd/mm/aaaa, 11 caracteres) */
+void fecha_actual(char *destino);
+
+/* Convierte una fecha dd/mm/aaaa al numero aaaammdd para poder compararla */
+int fecha_a_numero(const char *fecha);
+
 /* Espera a que el usuario presione Enter */
 void pausar(void);
 

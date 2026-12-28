@@ -1,6 +1,6 @@
 /*
  * ventas.c
- * Registro de ventas y pila de ventas (historial) de cada cliente.
+ * Registro de ventas, pila de ventas (historial) y reservas de cada cliente.
  */
 
 #define _CRT_SECURE_NO_WARNINGS
@@ -8,7 +8,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <ctype.h>
 #include "clientes.h"
 #include "medicamentos.h"
 #include "utilidades.h"
@@ -16,6 +15,9 @@
 
 /* Contador para el numero de venta (001, 002, ...) */
 static int contador_ventas = 0;
+
+/* Contador para el codigo de reserva (001, 002, ...) */
+static int contador_reservas = 0;
 
 /* ---------- PILA ---------- */
 
@@ -48,220 +50,218 @@ void liberar_ventas_cliente(Cliente *cliente)
     cliente->tope_ventas = NULL;
 }
 
-/* ---------- AUXILIARES ---------- */
-
-/* Pide un numero decimal mayor que cero. Devuelve -1 si el usuario lo deja vacio */
-static double pedir_precio(const char *mensaje)
+/* Libera las reservas del cliente con sus medicamentos */
+void liberar_reservas_cliente(Cliente *cliente)
 {
-    char texto[30];
-    char *fin;
-    double valor;
+    NodoLista *nodo;
 
-    while (1) {
-        leer_texto(mensaje, texto, sizeof(texto));
-        if (texto[0] == '\0') {
-            return -1;
-        }
-        valor = strtod(texto, &fin);
-        if (*fin == '\0' && valor > 0) {
-            return valor;
-        }
-        printf("Precio no valido. Ingrese un numero mayor que 0 (ejemplo: 2.50).\n");
+    if (cliente == NULL || cliente->reservas == NULL) {
+        return;
     }
+    for (nodo = cliente->reservas->cabeza; nodo != NULL; nodo = nodo->siguiente) {
+        lista_liberar(((Reserva *)nodo->dato)->medicamentos);
+    }
+    lista_liberar(cliente->reservas);
+    cliente->reservas = NULL;
 }
 
-static void pedir_fecha_venta(char *destino)
-{
-    char entrada[50];
-
-    do {
-        leer_texto_obligatorio("Fecha de la venta (dd/mm/aaaa): ", entrada, sizeof(entrada));
-        if (!medicamento_fecha_valida(entrada)) {
-            printf("Fecha no valida. Use el formato dd/mm/aaaa.\n");
-        }
-    } while (!medicamento_fecha_valida(entrada));
-    strcpy(destino, entrada);
-}
+/* ---------- AUXILIARES ---------- */
 
 static void detalle_mostrar(const void *dato)
 {
     const DetalleVenta *linea = (const DetalleVenta *)dato;
 
-    printf("   %-4s %-25s %4d x %8.2f = %9.2f\n",
-           linea->codigo_medicamento, linea->nombre_medicamento,
+    printf("   %-4s %-25s %-12s %4d x %8.2f = %9.2f\n",
+           linea->codigo_medicamento, linea->nombre_medicamento, linea->codigo_lote,
            linea->cantidad, linea->precio_unitario,
            linea->cantidad * linea->precio_unitario);
 }
 
-/* Devuelve las unidades de un medicamento que ya estan en el detalle */
-static int unidades_en_detalle(const Lista *detalle, const char *codigo)
+/* Pide medicamentos y cantidades hasta que el usuario deje el codigo vacio.
+   Devuelve la lista de pedidos (puede estar vacia) o NULL si no hay memoria */
+static Lista *pedir_medicamentos(const Abb *arbol_medicamentos)
 {
-    DetalleVenta *linea = (DetalleVenta *)lista_buscar(detalle, codigo);
-    return (linea == NULL) ? 0 : linea->cantidad;
+    Lista *pedidos;
+    Pedido *pedido;
+    Medicamento *medicamento;
+    char texto[10];
+    int cantidad;
+    int disponibles;
+
+    pedidos = lista_crear();
+    if (pedidos == NULL) {
+        printf("No hay memoria disponible.\n");
+        return NULL;
+    }
+    while (1) {
+        leer_texto("\nCodigo del medicamento (Enter para terminar): ", texto, sizeof(texto));
+        if (texto[0] == '\0') {
+            return pedidos;
+        }
+        if (!medicamento_validar_cod_unico(texto)) {
+            printf("El codigo debe tener 3 digitos.\n");
+            continue;
+        }
+        medicamento = buscar_medicamento(arbol_medicamentos, texto);
+        if (medicamento == NULL || medicamento->activo == 0) {
+            printf("No existe un medicamento activo con ese codigo.\n");
+            continue;
+        }
+
+        pedido = (Pedido *)lista_buscar(pedidos, texto);
+        disponibles = medicamento_stock_disponible(medicamento);
+        if (pedido != NULL) {
+            disponibles -= pedido->cantidad;
+        }
+        printf("%s - precio: %.2f - disponibles: %d\n", medicamento->nombre_comercial,
+               medicamento->precio_unitario, disponibles);
+        cantidad = leer_entero("Cantidad: ");
+        if (cantidad <= 0) {
+            printf("Cantidad no valida.\n");
+            continue;
+        }
+        if (cantidad > disponibles) {
+            printf("No hay suficiente stock.\n");
+            continue;
+        }
+
+        if (pedido != NULL) {
+            /* El medicamento ya estaba en el pedido: se suman las unidades */
+            pedido->cantidad += cantidad;
+            continue;
+        }
+        pedido = (Pedido *)malloc(sizeof(Pedido));
+        if (pedido == NULL) {
+            printf("No hay memoria disponible.\n");
+            continue;
+        }
+        strcpy(pedido->codigo_medicamento, medicamento->codigo_unico);
+        pedido->cantidad = cantidad;
+        if (!lista_agregar_final(pedidos, pedido->codigo_medicamento, pedido)) {
+            printf("No se pudo agregar el medicamento.\n");
+            free(pedido);
+        }
+    }
 }
 
-/* Convierte una fecha dd/mm/aaaa al numero aaaammdd para poder compararla */
-static int fecha_a_numero(const char *fecha)
-{
-    int dia = 0;
-    int mes = 0;
-    int anio = 0;
-
-    sscanf(fecha, "%d/%d/%d", &dia, &mes, &anio);
-    return anio * 10000 + mes * 100 + dia;
-}
-
-/* Descuenta las unidades vendidas de los lotes: primero el que caduca antes */
-static void descontar_lotes(Medicamento *medicamento, int cantidad)
+/* Devuelve el lote no caducado con unidades que caduca primero (NULL si no hay) */
+static Lotes *lote_mas_proximo(const Medicamento *medicamento)
 {
     NodoLista *nodo;
     Lotes *lote;
-    Lotes *lote_proximo;
-    int unidades;
+    Lotes *proximo = NULL;
+
+    for (nodo = medicamento->lista_lotes->cabeza; nodo != NULL; nodo = nodo->siguiente) {
+        lote = (Lotes *)nodo->dato;
+        if (lote->cantidad > 0 && !lote_caducado(lote) &&
+            (proximo == NULL ||
+             fecha_a_numero(lote->fecha_caducidad) < fecha_a_numero(proximo->fecha_caducidad))) {
+            proximo = lote;
+        }
+    }
+    return proximo;
+}
+
+/* Descuenta las unidades de los lotes y agrega una linea al detalle por cada lote usado.
+   Devuelve 0 si no se pudo completar */
+static int agregar_detalle(Venta *venta, Medicamento *medicamento, int cantidad)
+{
+    Lotes *lote;
+    DetalleVenta *linea;
 
     while (cantidad > 0) {
-        lote_proximo = NULL;
-        for (nodo = medicamento->lista_lotes->cabeza; nodo != NULL; nodo = nodo->siguiente) {
-            lote = (Lotes *)nodo->dato;
-            if (lote->cantidad > 0 &&
-                (lote_proximo == NULL ||
-                 fecha_a_numero(lote->fecha_caducidad) < fecha_a_numero(lote_proximo->fecha_caducidad))) {
-                lote_proximo = lote;
-            }
+        lote = lote_mas_proximo(medicamento);
+        if (lote == NULL) {
+            return 0;
         }
-        if (lote_proximo == NULL) {
-            return;
+        linea = (DetalleVenta *)malloc(sizeof(DetalleVenta));
+        if (linea == NULL) {
+            return 0;
         }
-        unidades = (cantidad < lote_proximo->cantidad) ? cantidad : lote_proximo->cantidad;
-        lote_proximo->cantidad -= unidades;
-        cantidad -= unidades;
+        strcpy(linea->codigo_medicamento, medicamento->codigo_unico);
+        strcpy(linea->nombre_medicamento, medicamento->nombre_comercial);
+        strcpy(linea->codigo_lote, lote->codigo_lote);
+        linea->cantidad = (cantidad < lote->cantidad) ? cantidad : lote->cantidad;
+        linea->precio_unitario = medicamento->precio_unitario;
+        if (!lista_agregar_final(venta->detalle, linea->codigo_medicamento, linea)) {
+            free(linea);
+            return 0;
+        }
+        lote->cantidad -= linea->cantidad;
+        medicamento->cantidad_existente -= linea->cantidad;
+        venta->total += linea->cantidad * linea->precio_unitario;
+        cantidad -= linea->cantidad;
+    }
+    return 1;
+}
+
+/* Devuelve a los lotes las unidades de una venta que no se pudo completar */
+static void devolver_stock(const Abb *arbol_medicamentos, const Lista *detalle)
+{
+    NodoLista *nodo;
+    DetalleVenta *linea;
+    Medicamento *medicamento;
+    Lotes *lote;
+
+    for (nodo = detalle->cabeza; nodo != NULL; nodo = nodo->siguiente) {
+        linea = (DetalleVenta *)nodo->dato;
+        medicamento = buscar_medicamento(arbol_medicamentos, linea->codigo_medicamento);
+        lote = (Lotes *)lista_buscar(medicamento->lista_lotes, linea->codigo_lote);
+        lote->cantidad += linea->cantidad;
+        medicamento->cantidad_existente += linea->cantidad;
     }
 }
 
-/* ---------- OPERACIONES ---------- */
-
-void venta_mostrar(const Venta *venta)
-{
-    printf("\nVenta N. %s   Fecha: %s\n", venta->numero_venta, venta->fecha_venta);
-    printf("   Cod  Medicamento               Cant   Precio     Subtotal\n");
-    lista_mostrar(venta->detalle, detalle_mostrar);
-    printf("   Total: %.2f\n", venta->total);
-}
-
-void registrar_venta(Abb *arbol_medicamentos, Cliente *cliente)
+/* Comprueba el stock de todos los pedidos y genera la venta del cliente.
+   Devuelve 1 si se registro */
+static int generar_venta(const Abb *arbol_medicamentos, Cliente *cliente, const Lista *pedidos)
 {
     Venta *venta;
-    Medicamento *medicamento;
-    DetalleVenta *linea;
-    char codigo[4];
-    char texto[10];
-    int cantidad;
-    int ya_pedidas;
-    double precio;
     NodoLista *nodo;
+    Pedido *pedido;
+    Medicamento *medicamento;
 
-    printf("\n--- REGISTRAR VENTA ---\n");
-    if (cliente == NULL) {
-        printf("No hay un cliente en atencion.\n");
-        return;
-    }
     if (contador_ventas >= 999) {
         printf("Se alcanzo el maximo de 999 ventas.\n");
-        return;
+        return 0;
     }
-    printf("Cliente: %s (%s)\n", cliente->nombre, cliente->cedula);
+    for (nodo = pedidos->cabeza; nodo != NULL; nodo = nodo->siguiente) {
+        pedido = (Pedido *)nodo->dato;
+        medicamento = buscar_medicamento(arbol_medicamentos, pedido->codigo_medicamento);
+        if (medicamento == NULL || medicamento->activo == 0) {
+            printf("El medicamento %s no esta activo.\n", pedido->codigo_medicamento);
+            return 0;
+        }
+        if (pedido->cantidad > medicamento_stock_disponible(medicamento)) {
+            printf("No hay suficiente stock de %s.\n", medicamento->nombre_comercial);
+            return 0;
+        }
+    }
 
     venta = (Venta *)malloc(sizeof(Venta));
     if (venta == NULL) {
         printf("No hay memoria disponible.\n");
-        return;
+        return 0;
     }
     memset(venta, 0, sizeof(Venta));
     venta->detalle = lista_crear();
     if (venta->detalle == NULL) {
         printf("No hay memoria disponible.\n");
         free(venta);
-        return;
+        return 0;
     }
     venta->cliente_venta = cliente;
-    pedir_fecha_venta(venta->fecha_venta);
+    fecha_actual(venta->fecha_venta);
 
-    /* Se agregan medicamentos hasta que el usuario deje el codigo vacio */
-    while (1) {
-        leer_texto("\nCodigo del medicamento (Enter para terminar): ", texto, sizeof(texto));
-        if (texto[0] == '\0') {
-            break;
-        }
-        if (!medicamento_validar_cod_unico(texto)) {
-            printf("El codigo debe tener 3 digitos.\n");
-            continue;
-        }
-        strcpy(codigo, texto);
-        medicamento = buscar_medicamento(arbol_medicamentos, codigo);
-        if (medicamento == NULL || medicamento->activo == 0) {
-            printf("No existe un medicamento activo con ese codigo.\n");
-            continue;
-        }
-
-        ya_pedidas = unidades_en_detalle(venta->detalle, codigo);
-        printf("%s - disponibles: %d\n", medicamento->nombre_comercial,
-               medicamento->cantidad_existente - ya_pedidas);
-        cantidad = leer_entero("Cantidad: ");
-        if (cantidad <= 0) {
-            printf("Cantidad no valida.\n");
-            continue;
-        }
-        if (cantidad > medicamento->cantidad_existente - ya_pedidas) {
-            printf("No hay suficiente stock.\n");
-            continue;
-        }
-
-        linea = (DetalleVenta *)lista_buscar(venta->detalle, codigo);
-        if (linea != NULL) {
-            /* El medicamento ya estaba en la venta: se suman las unidades */
-            linea->cantidad += cantidad;
-            printf("Se sumaron %d unidades (precio %.2f).\n", cantidad, linea->precio_unitario);
-            continue;
-        }
-
-        precio = pedir_precio("Precio unitario: ");
-        if (precio < 0) {
-            printf("Medicamento no agregado.\n");
-            continue;
-        }
-        linea = (DetalleVenta *)malloc(sizeof(DetalleVenta));
-        if (linea == NULL) {
-            printf("No hay memoria disponible.\n");
-            break;
-        }
-        strcpy(linea->codigo_medicamento, codigo);
-        strncpy(linea->nombre_medicamento, medicamento->nombre_comercial,
-                sizeof(linea->nombre_medicamento) - 1);
-        linea->nombre_medicamento[sizeof(linea->nombre_medicamento) - 1] = '\0';
-        linea->cantidad = cantidad;
-        linea->precio_unitario = precio;
-        if (!lista_agregar_final(venta->detalle, codigo, linea)) {
-            printf("No se pudo agregar el medicamento.\n");
-            free(linea);
-        }
-    }
-
-    if (venta->detalle->cantidad == 0) {
-        printf("Venta cancelada: no se agrego ningun medicamento.\n");
-        lista_liberar(venta->detalle);
-        free(venta);
-        return;
-    }
-
-    /* Se calcula el total y se descuenta el stock solo al confirmar la venta */
-    venta->total = 0;
-    for (nodo = venta->detalle->cabeza; nodo != NULL; nodo = nodo->siguiente) {
-        linea = (DetalleVenta *)nodo->dato;
-        venta->total += linea->cantidad * linea->precio_unitario;
-        medicamento = buscar_medicamento(arbol_medicamentos, linea->codigo_medicamento);
-        if (medicamento != NULL) {
-            medicamento->cantidad_existente -= linea->cantidad;
-            descontar_lotes(medicamento, linea->cantidad);
+    for (nodo = pedidos->cabeza; nodo != NULL; nodo = nodo->siguiente) {
+        pedido = (Pedido *)nodo->dato;
+        medicamento = buscar_medicamento(arbol_medicamentos, pedido->codigo_medicamento);
+        if (!agregar_detalle(venta, medicamento, pedido->cantidad)) {
+            printf("No se pudo completar la venta.\n");
+            devolver_stock(arbol_medicamentos, venta->detalle);
+            lista_liberar(venta->detalle);
+            free(venta);
+            return 0;
         }
     }
 
@@ -270,6 +270,73 @@ void registrar_venta(Abb *arbol_medicamentos, Cliente *cliente)
     apilar_venta(cliente, venta);
 
     printf("\nVenta registrada correctamente.");
+    venta_mostrar(venta);
+    return 1;
+}
+
+/* ---------- VENTAS ---------- */
+
+void venta_mostrar(const Venta *venta)
+{
+    printf("\nVenta N. %s   Fecha: %s\n", venta->numero_venta, venta->fecha_venta);
+    printf("   Cod  Medicamento               Lote         Cant   Precio     Subtotal\n");
+    lista_mostrar(venta->detalle, detalle_mostrar);
+    printf("   Total: %.2f\n", venta->total);
+}
+
+void registrar_venta(Abb *arbol_medicamentos, Cliente *cliente)
+{
+    Lista *pedidos;
+
+    printf("\n--- REGISTRAR VENTA ---\n");
+    if (cliente == NULL) {
+        printf("No hay un cliente en atencion.\n");
+        return;
+    }
+    printf("Cliente: %s (%s)\n", cliente->nombre, cliente->cedula);
+
+    pedidos = pedir_medicamentos(arbol_medicamentos);
+    if (pedidos == NULL) {
+        return;
+    }
+    if (pedidos->cantidad == 0) {
+        printf("Venta cancelada: no se agrego ningun medicamento.\n");
+    } else {
+        generar_venta(arbol_medicamentos, cliente, pedidos);
+    }
+    lista_liberar(pedidos);
+}
+
+/* Busca una venta por su numero en las pilas de todos los clientes */
+static const Venta *buscar_venta(const NodoAbb *raiz, const char *numero)
+{
+    const Venta *venta;
+
+    if (raiz == NULL) {
+        return NULL;
+    }
+    for (venta = ((const Cliente *)raiz->dato)->tope_ventas; venta != NULL; venta = venta->venta_sig) {
+        if (strcmp(venta->numero_venta, numero) == 0) {
+            return venta;
+        }
+    }
+    venta = buscar_venta(raiz->izq, numero);
+    return (venta != NULL) ? venta : buscar_venta(raiz->der, numero);
+}
+
+void consultar_venta(const Abb *arbol_clientes)
+{
+    char numero[10];
+    const Venta *venta;
+
+    printf("\n--- CONSULTAR VENTA ---\n");
+    leer_texto("Numero de venta (3 digitos): ", numero, sizeof(numero));
+    venta = buscar_venta(arbol_clientes->raiz, numero);
+    if (venta == NULL) {
+        printf("No existe una venta con ese numero.\n");
+        return;
+    }
+    printf("Cliente: %s (%s)\n", venta->cliente_venta->nombre, venta->cliente_venta->cedula);
     venta_mostrar(venta);
 }
 
@@ -301,66 +368,64 @@ void mostrar_historial_cliente(const Cliente *cliente)
 
 /* ---------- RESERVAS DEL CLIENTE ---------- */
 
-/* Pide el codigo de un medicamento reservado por el cliente.
-   Devuelve la reserva o NULL si no existe */
+static void reserva_mostrar(const void *dato)
+{
+    const Reserva *reserva = (const Reserva *)dato;
+    const NodoLista *nodo;
+    const Pedido *pedido;
+
+    printf("Reserva %s   Fecha: %s\n", reserva->codigo_reserva, reserva->fecha_reserva);
+    for (nodo = reserva->medicamentos->cabeza; nodo != NULL; nodo = nodo->siguiente) {
+        pedido = (const Pedido *)nodo->dato;
+        printf("   Medicamento: %s   Cantidad: %d\n", pedido->codigo_medicamento, pedido->cantidad);
+    }
+}
+
+/* Muestra las reservas del cliente y pide el codigo de una. Devuelve NULL si no existe */
 static Reserva *pedir_reserva(const Cliente *cliente)
 {
-    char texto[10];
+    char codigo[10];
     Reserva *reserva;
 
     if (cliente->reservas == NULL || cliente->reservas->cantidad == 0) {
         printf("El cliente no tiene reservas.\n");
         return NULL;
     }
-    leer_texto("Codigo del medicamento: ", texto, sizeof(texto));
-    if (!medicamento_validar_cod_unico(texto)) {
-        printf("El codigo debe tener 3 digitos.\n");
-        return NULL;
-    }
-    reserva = (Reserva *)lista_buscar(cliente->reservas, texto);
+    lista_mostrar(cliente->reservas, reserva_mostrar);
+    leer_texto("Codigo de la reserva: ", codigo, sizeof(codigo));
+    reserva = (Reserva *)lista_buscar(cliente->reservas, codigo);
     if (reserva == NULL) {
-        printf("El cliente no tiene reservas de este medicamento.\n");
+        printf("El cliente no tiene una reserva con ese codigo.\n");
     }
     return reserva;
 }
 
-/* Aparta unidades para el cliente: dejan de estar disponibles para otras ventas */
+/* Quita la reserva de la lista del cliente y libera su memoria */
+static void quitar_reserva(Cliente *cliente, Reserva *reserva)
+{
+    char codigo[4];
+
+    strcpy(codigo, reserva->codigo_reserva);
+    lista_liberar(reserva->medicamentos);
+    lista_eliminar(cliente->reservas, codigo);
+}
+
+/* La reserva no descuenta stock: se descuenta al convertirla en venta */
 void registrar_reserva_inventario(Abb *arbol_medicamentos, Cliente *cliente)
 {
-    char texto[10];
-    Medicamento *medicamento;
     Reserva *reserva;
-    int cantidad;
+    Lista *pedidos;
 
     printf("\n--- REGISTRAR RESERVA DE INVENTARIO ---\n");
     if (cliente == NULL) {
         printf("No hay un cliente en atencion.\n");
         return;
     }
+    if (contador_reservas >= 999) {
+        printf("Se alcanzo el maximo de 999 reservas.\n");
+        return;
+    }
     printf("Cliente: %s (%s)\n", cliente->nombre, cliente->cedula);
-
-    leer_texto("Codigo del medicamento: ", texto, sizeof(texto));
-    if (!medicamento_validar_cod_unico(texto)) {
-        printf("El codigo debe tener 3 digitos.\n");
-        return;
-    }
-    medicamento = buscar_medicamento(arbol_medicamentos, texto);
-    if (medicamento == NULL || medicamento->activo == 0) {
-        printf("No existe un medicamento activo con ese codigo.\n");
-        return;
-    }
-
-    printf("%s - disponibles: %d\n", medicamento->nombre_comercial,
-           medicamento->cantidad_existente);
-    cantidad = leer_entero("Cantidad a reservar: ");
-    if (cantidad <= 0) {
-        printf("Cantidad no valida.\n");
-        return;
-    }
-    if (cantidad > medicamento->cantidad_existente) {
-        printf("No hay suficiente stock.\n");
-        return;
-    }
 
     if (cliente->reservas == NULL) {
         cliente->reservas = lista_crear();
@@ -369,36 +434,39 @@ void registrar_reserva_inventario(Abb *arbol_medicamentos, Cliente *cliente)
             return;
         }
     }
-    reserva = (Reserva *)lista_buscar(cliente->reservas, medicamento->codigo_unico);
-    if (reserva != NULL) {
-        /* Ya tenia una reserva de este medicamento: se suman las unidades */
-        reserva->cantidad += cantidad;
-    } else {
-        reserva = (Reserva *)malloc(sizeof(Reserva));
-        if (reserva == NULL) {
-            printf("No hay memoria disponible.\n");
-            return;
-        }
-        strcpy(reserva->codigo_medicamento, medicamento->codigo_unico);
-        reserva->cantidad = cantidad;
-        if (!lista_agregar_final(cliente->reservas, reserva->codigo_medicamento, reserva)) {
-            printf("No se pudo registrar la reserva.\n");
-            free(reserva);
-            return;
-        }
+    pedidos = pedir_medicamentos(arbol_medicamentos);
+    if (pedidos == NULL) {
+        return;
+    }
+    if (pedidos->cantidad == 0) {
+        printf("Reserva cancelada: no se agrego ningun medicamento.\n");
+        lista_liberar(pedidos);
+        return;
     }
 
-    /* Se descuenta el stock de inmediato; los lotes se descuentan al vender */
-    medicamento->cantidad_existente -= cantidad;
-    medicamento->cantidad_reservada += cantidad;
+    reserva = (Reserva *)malloc(sizeof(Reserva));
+    if (reserva == NULL) {
+        printf("No hay memoria disponible.\n");
+        lista_liberar(pedidos);
+        return;
+    }
+    sprintf(reserva->codigo_reserva, "%03d", contador_reservas + 1);
+    fecha_actual(reserva->fecha_reserva);
+    reserva->medicamentos = pedidos;
+    if (!lista_agregar_final(cliente->reservas, reserva->codigo_reserva, reserva)) {
+        printf("No se pudo registrar la reserva.\n");
+        lista_liberar(pedidos);
+        free(reserva);
+        return;
+    }
+    contador_reservas++;
     printf("Reserva registrada correctamente.\n");
+    reserva_mostrar(reserva);
 }
 
-void cancelar_reserva_inventario(Abb *arbol_medicamentos, Cliente *cliente)
+void cancelar_reserva_inventario(Cliente *cliente)
 {
-    Medicamento *medicamento;
     Reserva *reserva;
-    int cantidad;
 
     printf("\n--- CANCELAR RESERVA DE INVENTARIO ---\n");
     if (cliente == NULL) {
@@ -408,48 +476,20 @@ void cancelar_reserva_inventario(Abb *arbol_medicamentos, Cliente *cliente)
     printf("Cliente: %s (%s)\n", cliente->nombre, cliente->cedula);
 
     reserva = pedir_reserva(cliente);
-    if (reserva == NULL) {
-        return;
+    if (reserva != NULL) {
+        quitar_reserva(cliente, reserva);
+        printf("Reserva cancelada correctamente.\n");
     }
-    medicamento = buscar_medicamento(arbol_medicamentos, reserva->codigo_medicamento);
-    if (medicamento == NULL) {
-        printf("No existe un medicamento con ese codigo.\n");
-        return;
-    }
-
-    printf("%s - reservadas: %d\n", medicamento->nombre_comercial, reserva->cantidad);
-    cantidad = leer_entero("Cantidad a cancelar: ");
-    if (cantidad <= 0 || cantidad > reserva->cantidad) {
-        printf("Cantidad no valida.\n");
-        return;
-    }
-
-    /* Se devuelve el stock al inventario */
-    medicamento->cantidad_existente += cantidad;
-    medicamento->cantidad_reservada -= cantidad;
-    reserva->cantidad -= cantidad;
-    if (reserva->cantidad == 0) {
-        lista_eliminar(cliente->reservas, medicamento->codigo_unico);
-    }
-    printf("Reserva cancelada correctamente.\n");
 }
 
-/* Convierte en venta toda la reserva de un medicamento */
+/* Convierte una reserva en venta. Si falta stock, la reserva se mantiene */
 void vender_reserva_inventario(Abb *arbol_medicamentos, Cliente *cliente)
 {
-    Medicamento *medicamento;
     Reserva *reserva;
-    Venta *venta;
-    DetalleVenta *linea;
-    double precio;
 
     printf("\n--- VENDER RESERVA DE INVENTARIO ---\n");
     if (cliente == NULL) {
         printf("No hay un cliente en atencion.\n");
-        return;
-    }
-    if (contador_ventas >= 999) {
-        printf("Se alcanzo el maximo de 999 ventas.\n");
         return;
     }
     printf("Cliente: %s (%s)\n", cliente->nombre, cliente->cedula);
@@ -458,55 +498,42 @@ void vender_reserva_inventario(Abb *arbol_medicamentos, Cliente *cliente)
     if (reserva == NULL) {
         return;
     }
-    medicamento = buscar_medicamento(arbol_medicamentos, reserva->codigo_medicamento);
-    if (medicamento == NULL || medicamento->activo == 0) {
-        printf("No existe un medicamento activo con ese codigo.\n");
-        return;
+    if (generar_venta(arbol_medicamentos, cliente, reserva->medicamentos)) {
+        quitar_reserva(cliente, reserva);
+    } else {
+        printf("La reserva se mantiene.\n");
     }
+}
 
-    printf("%s - reservadas: %d\n", medicamento->nombre_comercial, reserva->cantidad);
-    precio = pedir_precio("Precio unitario (Enter para cancelar): ");
-    if (precio < 0) {
-        printf("Venta cancelada: la reserva se mantiene.\n");
-        return;
+/* ---------- REFERENCIAS ---------- */
+
+/* Indica si un cliente del subarbol compro o reservo el medicamento */
+static int hay_referencias(const NodoAbb *raiz, const char *codigo)
+{
+    const Cliente *cliente;
+    const Venta *venta;
+    const NodoLista *nodo;
+
+    if (raiz == NULL) {
+        return 0;
     }
-
-    venta = (Venta *)malloc(sizeof(Venta));
-    linea = (DetalleVenta *)malloc(sizeof(DetalleVenta));
-    if (venta == NULL || linea == NULL) {
-        printf("No hay memoria disponible.\n");
-        free(venta);
-        free(linea);
-        return;
+    cliente = (const Cliente *)raiz->dato;
+    for (venta = cliente->tope_ventas; venta != NULL; venta = venta->venta_sig) {
+        if (lista_buscar(venta->detalle, codigo) != NULL) {
+            return 1;
+        }
     }
-    memset(venta, 0, sizeof(Venta));
-    strcpy(linea->codigo_medicamento, medicamento->codigo_unico);
-    strcpy(linea->nombre_medicamento, medicamento->nombre_comercial);
-    linea->cantidad = reserva->cantidad;
-    linea->precio_unitario = precio;
-
-    venta->detalle = lista_crear();
-    if (venta->detalle == NULL ||
-        !lista_agregar_final(venta->detalle, linea->codigo_medicamento, linea)) {
-        printf("No hay memoria disponible.\n");
-        lista_liberar(venta->detalle);
-        free(linea);
-        free(venta);
-        return;
+    if (cliente->reservas != NULL) {
+        for (nodo = cliente->reservas->cabeza; nodo != NULL; nodo = nodo->siguiente) {
+            if (lista_buscar(((const Reserva *)nodo->dato)->medicamentos, codigo) != NULL) {
+                return 1;
+            }
+        }
     }
-    venta->cliente_venta = cliente;
-    venta->total = linea->cantidad * linea->precio_unitario;
-    pedir_fecha_venta(venta->fecha_venta);
+    return hay_referencias(raiz->izq, codigo) || hay_referencias(raiz->der, codigo);
+}
 
-    /* El stock ya se desconto al reservar: aqui solo salen las unidades de los lotes */
-    medicamento->cantidad_reservada -= linea->cantidad;
-    descontar_lotes(medicamento, linea->cantidad);
-    lista_eliminar(cliente->reservas, medicamento->codigo_unico);
-
-    contador_ventas++;
-    sprintf(venta->numero_venta, "%03d", contador_ventas);
-    apilar_venta(cliente, venta);
-
-    printf("\nVenta registrada correctamente.");
-    venta_mostrar(venta);
+int medicamento_tiene_referencias(const Abb *arbol_clientes, const char *codigo)
+{
+    return hay_referencias(arbol_clientes->raiz, codigo);
 }
