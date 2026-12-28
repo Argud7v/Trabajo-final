@@ -18,6 +18,9 @@ void menu_medicamentos(Abb *arbol, const Abb *arbol_clientes, Lista *proveedores
 //submenu de atencion al cliente y ventas
 void menu_atencion_cliente(Abb *arbol_clientes, Abb *arbol_medicamentos, Cola *cola);
 
+//submenu de estadisticas e inventario
+void menu_estadisticas(const Abb *arbol_clientes, const Abb *arbol_medicamentos);
+
 //submenu de ventas
 void menu_ventas(Abb *arbol_clientes, Abb *arbol_medicamentos, Cliente *cliente);
 

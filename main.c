@@ -63,7 +63,7 @@ int main(void)
         printf("  |   [1] Clientes                                                                       |\n");
         printf("  |   [2] Medicamentos                                                                   |\n");
         printf("  |   [3] Atención al cliente y ventas                                                   |\n");
-        printf("  |   [4] Estadísticas de ventas e inventario (en construcción)                          |\n");
+        printf("  |   [4] Estadísticas de ventas e inventario                                            |\n");
         printf("  |                                                                                      |\n");
         printf("  |   --------------------------------------------------------------------------------   |\n");
         printf("  |   [0] Salir                                                                          |\n");
@@ -82,8 +82,7 @@ int main(void)
                 menu_atencion_cliente(clientes, medicamentos, cola_atencion);
                 break;
              case 4:
-                printf("Este módulo todavía no está disponible.\n"); // Estadisticas de ventas e inventario
-                pausar();
+                menu_estadisticas(clientes, medicamentos);
                 break;
             case 0:
                 printf("Saliendo del sistema...\n");

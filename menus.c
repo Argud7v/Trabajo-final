@@ -12,6 +12,7 @@
 #include "medicamentos.h"
 #include "atencion.h"
 #include "ventas.h"
+#include "stats.h"
 
 
 void menu_clientes(Abb *arbol, Cola *cola)
@@ -240,6 +241,55 @@ void menu_ventas(Abb *arbol_clientes, Abb *arbol_medicamentos, Cliente *cliente)
                 break;
             case 6:
                 consultar_venta(arbol_clientes);
+                break;
+            case 0:
+                break;
+            default:
+                printf("Opción no válida.\n");
+        }
+
+        if (opcion != 0) {
+            pausar();
+        }
+    } while (opcion != 0);
+}
+
+void menu_estadisticas(const Abb *arbol_clientes, const Abb *arbol_medicamentos)
+{
+    int opcion;
+
+    do {
+        printf("\n");
+        printf("  +================================================================+\n");
+        printf("  |                                                                |\n");
+        printf("  |                          ESTADÍSTICAS                          |\n");
+        printf("  |                                                                |\n");
+        printf("  +----------------------------------------------------------------+\n");
+        printf("  |                                                                |\n");
+        printf("  |   [1] Top 5 medicamentos más vendidos                          |\n");
+        printf("  |   [2] Medicamentos con stock inferior al mínimo                |\n");
+        printf("  |   [3] Ingresos por ventas entre fechas                         |\n");
+        printf("  |   [4] Lotes caducados y próximos a caducar                     |\n");
+        printf("  |                                                                |\n");
+        printf("  |   ----------------------------------------------------------   |\n");
+        printf("  |   [0] Volver al menú principal                                 |\n");
+        printf("  |                                                                |\n");
+        printf("  +================================================================+\n");
+        printf("\n");
+        opcion = leer_entero("Seleccione una opción: ");
+
+        switch (opcion) {
+            case 1:
+                reporte_top_medicamentos(arbol_clientes);
+                break;
+            case 2:
+                reporte_stock_minimo(arbol_medicamentos);
+                break;
+            case 3:
+                reporte_ingresos(arbol_clientes);
+                break;
+            case 4:
+                reporte_caducidad(arbol_medicamentos);
                 break;
             case 0:
                 break;
