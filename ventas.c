@@ -266,7 +266,7 @@ static int generar_venta(const Abb *arbol_medicamentos, Cliente *cliente, const 
     }
 
     contador_ventas++;
-    sprintf(venta->numero_venta, "%03d", contador_ventas);
+    sprintf(venta->numero_venta, "%03u", (unsigned)contador_ventas % 1000);
     apilar_venta(cliente, venta);
 
     printf("\nVenta registrada correctamente.");
@@ -288,7 +288,13 @@ void registrar_venta(Abb *arbol_medicamentos, Cliente *cliente)
 {
     Lista *pedidos;
 
-    printf("\n--- REGISTRAR VENTA ---\n");
+    printf("\n");
+    printf("  +----------------------------------------------------------------+\n");
+    printf("  |               _                                                |\n");
+    printf("  |              |_) _  _ o __|_.__.._ \\  /_ .__|_ _.              |\n");
+    printf("  |              | \\(/_(_||_> |_|(_||   \\/(/_| ||_(_|              |\n");
+    printf("  |                     _|                                         |\n");
+    printf("  +----------------------------------------------------------------+\n");
     if (cliente == NULL) {
         printf("No hay un cliente en atencion.\n");
         return;
@@ -329,7 +335,12 @@ void consultar_venta(const Abb *arbol_clientes)
     char numero[10];
     const Venta *venta;
 
-    printf("\n--- CONSULTAR VENTA ---\n");
+    printf("\n");
+    printf("  +----------------------------------------------------------------+\n");
+    printf("  |              _                                                 |\n");
+    printf("  |             /  _ ._  _   |_|_ _.._ \\  /_ .__|_ _.              |\n");
+    printf("  |             \\_(_)| |_>|_|| |_(_||   \\/(/_| ||_(_|              |\n");
+    printf("  +----------------------------------------------------------------+\n");
     leer_texto("Numero de venta (3 digitos): ", numero, sizeof(numero));
     venta = buscar_venta(arbol_clientes->raiz, numero);
     if (venta == NULL) {
@@ -347,7 +358,13 @@ void mostrar_historial_cliente(const Cliente *cliente)
     int numero_compras = 0;
     double total_gastado = 0;
 
-    printf("\n--- HISTORIAL DE COMPRAS ---\n");
+    printf("\n");
+    printf("  +----------------------------------------------------------------+\n");
+    printf("  |                                     _                          |\n");
+    printf("  |         |_|o __|_ _ ._o _.|  _| _  /  _ ._ _ ._ .__. _         |\n");
+    printf("  |         | ||_> |_(_)| |(_|| (_|(/_ \\_(_)| | ||_)|(_|_>         |\n");
+    printf("  |                                              |                 |\n");
+    printf("  +----------------------------------------------------------------+\n");
     if (cliente == NULL) {
         printf("No hay un cliente en atencion.\n");
         return;
@@ -416,7 +433,16 @@ void registrar_reserva_inventario(Abb *arbol_medicamentos, Cliente *cliente)
     Reserva *reserva;
     Lista *pedidos;
 
-    printf("\n--- REGISTRAR RESERVA DE INVENTARIO ---\n");
+    printf("\n");
+    printf("  +----------------------------------------------------------------+\n");
+    printf("  |             _                     _                            |\n");
+    printf("  |            |_) _  _ o __|_.__.._ |_) _  _ _ ._  _.             |\n");
+    printf("  |            | \\(/_(_||_> |_|(_||  | \\(/__>(/_|\\/(_|             |\n");
+    printf("  |                   _|                                           |\n");
+    printf("  |                       ___                                      |\n");
+    printf("  |                 _| _   | ._    _ .__|_ _.._o _                 |\n");
+    printf("  |                (_|(/_ _|_| |\\/(/_| ||_(_|| |(_)                |\n");
+    printf("  +----------------------------------------------------------------+\n");
     if (cliente == NULL) {
         printf("No hay un cliente en atencion.\n");
         return;
@@ -450,7 +476,7 @@ void registrar_reserva_inventario(Abb *arbol_medicamentos, Cliente *cliente)
         lista_liberar(pedidos);
         return;
     }
-    sprintf(reserva->codigo_reserva, "%03d", contador_reservas + 1);
+    sprintf(reserva->codigo_reserva, "%03u", (unsigned)(contador_reservas + 1) % 1000);
     fecha_actual(reserva->fecha_reserva);
     reserva->medicamentos = pedidos;
     if (!lista_agregar_final(cliente->reservas, reserva->codigo_reserva, reserva)) {
@@ -468,7 +494,15 @@ void cancelar_reserva_inventario(Cliente *cliente)
 {
     Reserva *reserva;
 
-    printf("\n--- CANCELAR RESERVA DE INVENTARIO ---\n");
+    printf("\n");
+    printf("  +----------------------------------------------------------------+\n");
+    printf("  |              _                   _                             |\n");
+    printf("  |             /  _.._  _ _ | _.._ |_) _  _ _ ._  _.              |\n");
+    printf("  |             \\_(_|| |(_(/_|(_||  | \\(/__>(/_|\\/(_|              |\n");
+    printf("  |                       ___                                      |\n");
+    printf("  |                 _| _   | ._    _ .__|_ _.._o _                 |\n");
+    printf("  |                (_|(/_ _|_| |\\/(/_| ||_(_|| |(_)                |\n");
+    printf("  +----------------------------------------------------------------+\n");
     if (cliente == NULL) {
         printf("No hay un cliente en atencion.\n");
         return;
@@ -487,7 +521,15 @@ void vender_reserva_inventario(Abb *arbol_medicamentos, Cliente *cliente)
 {
     Reserva *reserva;
 
-    printf("\n--- VENDER RESERVA DE INVENTARIO ---\n");
+    printf("\n");
+    printf("  +----------------------------------------------------------------+\n");
+    printf("  |                                 _                              |\n");
+    printf("  |              \\  /_ ._  _| _ ._ |_) _  _ _ ._  _.               |\n");
+    printf("  |               \\/(/_| |(_|(/_|  | \\(/__>(/_|\\/(_|               |\n");
+    printf("  |                       ___                                      |\n");
+    printf("  |                 _| _   | ._    _ .__|_ _.._o _                 |\n");
+    printf("  |                (_|(/_ _|_| |\\/(/_| ||_(_|| |(_)                |\n");
+    printf("  +----------------------------------------------------------------+\n");
     if (cliente == NULL) {
         printf("No hay un cliente en atencion.\n");
         return;

@@ -114,7 +114,13 @@ void registrar_cliente(Abb *arbol)
     char cedula[11];
     Cliente *cliente;
 
-    printf("\n--- REGISTRAR CLIENTE ---\n");
+    printf("\n");
+    printf("  +----------------------------------------------------------------+\n");
+    printf("  |              _                     _                           |\n");
+    printf("  |             |_) _  _ o __|_.__.._ / |o _ .__|_ _               |\n");
+    printf("  |             | \\(/_(_||_> |_|(_||  \\_||(/_| ||_(/_              |\n");
+    printf("  |                    _|                                          |\n");
+    printf("  +----------------------------------------------------------------+\n");
     if (!pedir_cedula("Cédula (10 dígitos): ", cedula)) {
         printf("Operación cancelada.\n");
         return;
@@ -151,7 +157,12 @@ void consultar_cliente(const Abb *arbol)
     char cedula[11];
     Cliente *cliente;
 
-    printf("\n--- CONSULTAR CLIENTE ---\n");
+    printf("\n");
+    printf("  +----------------------------------------------------------------+\n");
+    printf("  |              _                      _                          |\n");
+    printf("  |             /  _ ._  _   |_|_ _.._ / |o _ .__|_ _              |\n");
+    printf("  |             \\_(_)| |_>|_|| |_(_||  \\_||(/_| ||_(/_             |\n");
+    printf("  +----------------------------------------------------------------+\n");
     if (!pedir_cedula("Cédula a consultar: ", cedula)) {
         return;
     }
@@ -170,7 +181,12 @@ void modificar_cliente(Abb *arbol)
     char entrada[200];
     Cliente *cliente;
 
-    printf("\n--- MODIFICAR CLIENTE ---\n");
+    printf("\n");
+    printf("  +----------------------------------------------------------------+\n");
+    printf("  |                          _          _                          |\n");
+    printf("  |             |\\/| _  _|o_|_o _ _.._ / |o _ .__|_ _              |\n");
+    printf("  |             |  |(_)(_|| | |(_(_||  \\_||(/_| ||_(/_             |\n");
+    printf("  +----------------------------------------------------------------+\n");
     if (!pedir_cedula("Cédula del cliente a modificar: ", cedula)) {
         return;
     }
@@ -215,7 +231,12 @@ void eliminar_cliente(Abb *arbol, Cola *cola)
     char cedula[11];
     char confirmacion[10];
 
-    printf("\n--- ELIMINAR CLIENTE ---\n");
+    printf("\n");
+    printf("  +----------------------------------------------------------------+\n");
+    printf("  |                _                  _                            |\n");
+    printf("  |               |_|o._ _ o._  _.._ / |o _ .__|_ _                |\n");
+    printf("  |               |_||| | ||| |(_||  \\_||(/_| ||_(/_               |\n");
+    printf("  +----------------------------------------------------------------+\n");
     if (!pedir_cedula("Cédula del cliente a eliminar: ", cedula)) {
         return;
     }
@@ -246,7 +267,14 @@ void eliminar_cliente(Abb *arbol, Cola *cola)
 
 void listar_clientes(const Abb *arbol)
 {
-    printf("\n--- LISTA DE CLIENTES (ordenados por cédula) ---\n");
+    printf("\n");
+    printf("  +----------------------------------------------------------------+\n");
+    printf("  |                                  _                             |\n");
+    printf("  |              | o __|_ _.  _| _  / |o _ .__|_ _  _              |\n");
+    printf("  |              |_|_> |_(_| (_|(/_ \\_||(/_| ||_(/__>              |\n");
+    printf("  |                                                                |\n");
+    printf("  |                      ordenados por cedula                      |\n");
+    printf("  +----------------------------------------------------------------+\n");
     if (arbol->cantidad == 0) {
         printf("No hay clientes registrados.\n");
         return;

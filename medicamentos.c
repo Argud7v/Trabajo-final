@@ -133,7 +133,11 @@ static void mostrar_si_activo(const void *dato)
 /* Muestra los medicamentos activos ordenados por codigo unico */
 void listar_medicamentos(const Abb *arbol)
 {
-    printf("\n--- LISTADO DE MEDICAMENTOS ---\n");
+    printf("\n");
+    printf("  +----------------------------------------------------------------+\n");
+    printf("  |  | o __|_ _. _| _   _| _  |\\/| _  _|o _ _.._ _  _ .__|_ _  _   |\n");
+    printf("  |  |_|_> |_(_|(_|(_) (_|(/_ |  |(/_(_||(_(_|| | |(/_| ||_(_)_>   |\n");
+    printf("  +----------------------------------------------------------------+\n");
     if (arbol->cantidad == 0) {
         printf("No hay medicamentos registrados.\n");
         return;
@@ -341,7 +345,11 @@ static int agregar_lote(Medicamento *medicamento, Lista *proveedores)
 {
     Lotes *lote;
 
-    printf("\n--- NUEVO LOTE ---\n");
+    printf("\n");
+    printf("  +----------------------------------------------------------------+\n");
+    printf("  |                   |\\ |    _    _  |  __|_ _                    |\n");
+    printf("  |                   | \\||_|(/_\\/(_) |_(_)|_(/_                   |\n");
+    printf("  +----------------------------------------------------------------+\n");
     lote = (Lotes *)malloc(sizeof(Lotes));
     if (lote == NULL) {
         printf("No hay memoria disponible.\n");
@@ -393,7 +401,13 @@ void registrar_medicamento(Abb *arbol, Lista *proveedores)
     char codigo_unico[4];
     Medicamento *medicamento;
 
-    printf("\n--- REGISTRAR MEDICAMENTO ---\n");
+    printf("\n");
+    printf("  +----------------------------------------------------------------+\n");
+    printf("  |      _                                                         |\n");
+    printf("  |     |_) _  _ o __|_.__.._ |\\/| _  _|o _ _.._ _  _ .__|_ _      |\n");
+    printf("  |     | \\(/_(_||_> |_|(_||  |  |(/_(_||(_(_|| | |(/_| ||_(_)     |\n");
+    printf("  |            _|                                                  |\n");
+    printf("  +----------------------------------------------------------------+\n");
     if (!pedir_codigo_unico("Codigo unico (3 digitos): ", codigo_unico)) {
         printf("Operacion cancelada.\n");
         return;
@@ -446,7 +460,12 @@ void modificar_medicamento(Abb *arbol, Lista *proveedores)
     char entrada[50];
     Medicamento *medicamento;
 
-    printf("\n--- MODIFICAR MEDICAMENTO ---\n");
+    printf("\n");
+    printf("  +----------------------------------------------------------------+\n");
+    printf("  |                 _                                              |\n");
+    printf("  |    |\\/| _  _|o_|_o _ _.._ |\\/| _  _|o _ _.._ _  _ .__|_ _      |\n");
+    printf("  |    |  |(_)(_|| | |(_(_||  |  |(/_(_||(_(_|| | |(/_| ||_(_)     |\n");
+    printf("  +----------------------------------------------------------------+\n");
     if (!pedir_codigo_unico("Codigo unico del medicamento a modificar: ", codigo_unico)) {
         return;
     }
@@ -511,7 +530,12 @@ void consultar_medicamento(const Abb *arbol)
     char codigo_unico[4];
     Medicamento *medicamento;
 
-    printf("\n--- BUSCAR MEDICAMENTO ---\n");
+    printf("\n");
+    printf("  +----------------------------------------------------------------+\n");
+    printf("  |         _                                                      |\n");
+    printf("  |        |_)    _ _ _.._ |\\/| _  _|o _ _.._ _  _ .__|_ _         |\n");
+    printf("  |        |_)|_|_>(_(_||  |  |(/_(_||(_(_|| | |(/_| ||_(_)        |\n");
+    printf("  +----------------------------------------------------------------+\n");
     if (!pedir_codigo_unico("Codigo unico a buscar: ", codigo_unico)) {
         return;
     }
@@ -531,7 +555,12 @@ void eliminar_medicamento(Abb *arbol, const Abb *arbol_clientes)
     char confirmacion[10];
     Medicamento *medicamento;
 
-    printf("\n--- ELIMINAR MEDICAMENTO ---\n");
+    printf("\n");
+    printf("  +----------------------------------------------------------------+\n");
+    printf("  |       _                                                        |\n");
+    printf("  |      |_|o._ _ o._  _.._ |\\/| _  _|o _ _.._ _  _ .__|_ _        |\n");
+    printf("  |      |_||| | ||| |(_||  |  |(/_(_||(_(_|| | |(/_| ||_(_)       |\n");
+    printf("  +----------------------------------------------------------------+\n");
     if (!pedir_codigo_unico("Codigo unico del medicamento a eliminar: ", codigo_unico)) {
         return;
     }

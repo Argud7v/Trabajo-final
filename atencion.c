@@ -59,7 +59,12 @@ void encolar_cliente(Abb *arbol_clientes, Cola *cola)
 {
 
     char cedula[11];
-    printf("\n--- ENCOLAR CLIENTE ---\n");
+    printf("\n");
+    printf("  +----------------------------------------------------------------+\n");
+    printf("  |                 _                _                             |\n");
+    printf("  |                |_._  _ _ | _.._ / |o _ .__|_ _                 |\n");
+    printf("  |                |_| |(_(_)|(_||  \\_||(/_| ||_(/_                |\n");
+    printf("  +----------------------------------------------------------------+\n");
     if (!pedir_cedula("Ingrese la cédula del cliente a encolar: ", cedula)) {
         printf("Operación cancelada.\n");
         return;
@@ -90,7 +95,13 @@ void consultar_siguiente_turno(const Cola *cola)
     }
 
     Cliente *cliente = cola->primer_cliente->cliente;
-    printf("\n--- SIGUIENTE TURNO ---\n");
+    printf("\n");
+    printf("  +----------------------------------------------------------------+\n");
+    printf("  |               __                    ___                        |\n");
+    printf("  |              (_ o _    o _ .__|_ _   |   ._._  _               |\n");
+    printf("  |              __)|(_||_||(/_| ||_(/_  ||_|| | |(_)              |\n");
+    printf("  |                   _|                                           |\n");
+    printf("  +----------------------------------------------------------------+\n");
     printf("Turno N. %d   Fecha: %s\n", cola->primer_cliente->numero_turno,
            cola->primer_cliente->fecha_turno);
     cliente_mostrar(cliente);
@@ -104,7 +115,12 @@ void mostrar_cola(const Cola *cola)
         return;
     }
 
-    printf("\n--- COLA DE CLIENTES ---\n");
+    printf("\n");
+    printf("  +----------------------------------------------------------------+\n");
+    printf("  |                _                _                              |\n");
+    printf("  |               /  _ | _.  _| _  / |o _ .__|_ _  _               |\n");
+    printf("  |               \\_(_)|(_| (_|(/_ \\_||(/_| ||_(/__>               |\n");
+    printf("  +----------------------------------------------------------------+\n");
     Cliente_cola *actual = cola->primer_cliente;
     while (actual != NULL) {
         printf("Turno N. %d   Fecha: %s\n", actual->numero_turno, actual->fecha_turno);
