@@ -1,0 +1,7 @@
+--- MEDICAMENTOS CON STOCK INFERIOR AL MINIMO ---
+Fecha del reporte: 29/12/2026
+
+Stock minimo: 10 unidades (no se cuentan los lotes caducados)
+
+004  Jarabe para la tos                  5 unidades
+005  Diclofenaco 75mg                    7 unidades

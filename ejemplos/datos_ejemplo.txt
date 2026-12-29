@@ -1,0 +1,35 @@
+--- DATOS DE EJEMPLO ---
+Datos ficticios usados para generar los reportes de esta carpeta.
+El programa no lee este archivo: los datos se ingresan por teclado.
+
+CLIENTES
+1. 1700000001 | Ana Torres | Av. Amazonas 101, Quito | 0990000001 | cliente1@example.com
+2. 1700000002 | Luis Mendoza | Calle Bolivar 202, Cuenca | 0990000002 | cliente2@example.com
+3. 0900000003 | Carla Vera | Av. 9 de Octubre 303, Guayaquil | 0990000003 | cliente3@example.com
+4. 1800000004 | Pedro Salazar | Calle Sucre 404, Ambato | 0990000004 | cliente4@example.com
+5. 1100000005 | Maria Leon | Av. Loja 505, Loja | 0990000005 | cliente5@example.com
+
+PROVEEDORES
+1. 1790000001001 | Distribuidora Ejemplo Uno | 0220000001 | proveedor1@example.com
+2. 0990000002001 | Laboratorio Ejemplo Dos | 0220000002 | proveedor2@example.com
+
+MEDICAMENTOS
+001 | Paracetamol 500mg | Paracetamol | tableta | 0.25
+      Lote L001-A | Proveedor 1790000001001 | Caduca 15/08/2028 | Cantidad 100
+002 | Amoxicilina 500mg | Amoxicilina | capsula | 0.40
+      Lote L002-A | Proveedor 0990000002001 | Caduca 10/01/2027 | Cantidad 60
+003 | Ibuprofeno 400mg | Ibuprofeno | tableta | 0.30
+      Lote L003-A | Proveedor 1790000001001 | Caduca 20/05/2028 | Cantidad 80
+      Lote L003-B | Proveedor 1790000001001 | Caduca 15/11/2026 | Cantidad 12
+004 | Jarabe para la tos | Ambroxol | jarabe | 4.50
+      Lote L004-A | Proveedor 0990000002001 | Caduca 20/01/2027 | Cantidad 12
+005 | Diclofenaco 75mg | Diclofenaco | inyectable | 1.75
+      Lote L005-A | Proveedor 0990000002001 | Caduca 30/06/2028 | Cantidad 15
+
+VENTAS (29/12/2026)
+001 | Ana Torres | 20 x Paracetamol 500mg, 10 x Ibuprofeno 400mg | Total: 8.00
+002 | Luis Mendoza | 21 x Amoxicilina 500mg | Total: 8.40
+003 | Carla Vera | 5 x Jarabe para la tos, 10 x Paracetamol 500mg | Total: 25.00
+004 | Pedro Salazar | 8 x Diclofenaco 75mg, 15 x Ibuprofeno 400mg | Total: 18.50
+005 | Maria Leon | 15 x Paracetamol 500mg, 2 x Jarabe para la tos | Total: 12.75
+Total de ingresos: 72.65

@@ -1,0 +1,9 @@
+--- LOTES CADUCADOS Y PROXIMOS A CADUCAR ---
+Fecha del reporte: 29/12/2026
+
+Lotes caducados:
+003  Ibuprofeno 400mg               Lote: L003-B       Caducidad: 15/11/2026   Cantidad: 12
+
+Lotes que caducan en 30 dias o menos:
+002  Amoxicilina 500mg              Lote: L002-A       Caducidad: 10/01/2027   Cantidad: 39
+004  Jarabe para la tos             Lote: L004-A       Caducidad: 20/01/2027   Cantidad: 5

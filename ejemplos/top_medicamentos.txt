@@ -1,0 +1,8 @@
+--- TOP 5 MEDICAMENTOS MAS VENDIDOS ---
+Fecha del reporte: 29/12/2026
+
+1. 001  Paracetamol 500mg                  45 unidades
+2. 003  Ibuprofeno 400mg                   25 unidades
+3. 002  Amoxicilina 500mg                  21 unidades
+4. 005  Diclofenaco 75mg                    8 unidades
+5. 004  Jarabe para la tos                  7 unidades

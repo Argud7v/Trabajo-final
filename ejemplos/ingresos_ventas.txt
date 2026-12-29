@@ -1,0 +1,6 @@
+--- INGRESOS POR VENTAS ---
+Fecha del reporte: 29/12/2026
+
+Desde: 01/12/2026   Hasta: 31/12/2026
+Numero de ventas: 5
+Total de ingresos: 72.65
