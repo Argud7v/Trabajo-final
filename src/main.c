@@ -1,4 +1,4 @@
-﻿/*
+/*
  * main.c
  * Menu principal del sistema de gestion de la farmacia.
  */

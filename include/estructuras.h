@@ -1,4 +1,4 @@
-﻿/*
+/*
  * estructuras.h
  * Libreria de estructuras de datos: ABB y lista ligada.
  * Cada nodo guarda una clave de texto (por ejemplo la cedula)

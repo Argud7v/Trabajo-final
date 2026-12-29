@@ -1,4 +1,4 @@
-﻿/*
+/*
  * estructuras.c
  * Implementacion del ABB y de la lista ligada.
  */

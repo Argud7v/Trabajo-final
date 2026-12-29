@@ -1,4 +1,4 @@
-﻿/*
+/*
  * menus.h
  * Submenus del sistema de farmacia.
  */

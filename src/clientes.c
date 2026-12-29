@@ -1,4 +1,4 @@
-﻿/*
+/*
  * clientes.c
  * Funciones del tipo Cliente: mostrar, validar y el CRUD sobre el ABB.
  */
@@ -174,8 +174,9 @@ void consultar_cliente(const Abb *arbol)
     }
 }
 
-/* La cedula no se cambia porque es la clave del ABB */
-void modificar_cliente(Abb *arbol)
+/* La cedula no se cambia porque es la clave del ABB.
+   Si el cliente queda inactivo, se quitan sus turnos de la cola */
+void modificar_cliente(Abb *arbol, Cola *cola)
 {
     char cedula[11];
     char entrada[200];
@@ -217,6 +218,7 @@ void modificar_cliente(Abb *arbol)
         cliente->activo = 1;
     } else if (strcmp(entrada, "0") == 0) {
         cliente->activo = 0;
+        quitar_cliente_de_cola(cola, cliente);
     } else if (entrada[0] != '\0') {
         printf("Estado no válido, se mantiene el anterior.\n");
     }

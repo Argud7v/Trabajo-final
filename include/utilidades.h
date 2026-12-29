@@ -1,4 +1,4 @@
-﻿/*
+/*
  * utilidades.h
  * Funciones de apoyo para leer datos desde teclado y mostrar mensajes.
  */

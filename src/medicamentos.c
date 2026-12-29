@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <float.h>
 #include "../include/medicamentos.h"
 #include "../include/utilidades.h"
 #include "../include/ventas.h"
@@ -184,12 +185,15 @@ static int pedir_codigo_unico(const char *mensaje, char *destino)
 }
 
 
-/* La fecha debe tener el formato dd/mm/aaaa con dia 1-31 y mes 1-12 */
+/* La fecha debe tener el formato dd/mm/aaaa y existir en el calendario */
 int medicamento_fecha_valida(const char *fecha)
 {
+    const int dias_por_mes[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
     int i;
     int dia;
     int mes;
+    int anio;
+    int dias_del_mes;
 
     if (strlen(fecha) != 10 || fecha[2] != '/' || fecha[5] != '/') {
         return 0;
@@ -201,10 +205,16 @@ int medicamento_fecha_valida(const char *fecha)
     }
     dia = (fecha[0] - '0') * 10 + (fecha[1] - '0');
     mes = (fecha[3] - '0') * 10 + (fecha[4] - '0');
-    if (dia < 1 || dia > 31 || mes < 1 || mes > 12) {
+    anio = fecha_a_numero(fecha) / 10000;
+    if (mes < 1 || mes > 12) {
         return 0;
     }
-    return 1;
+    dias_del_mes = dias_por_mes[mes - 1];
+    /* Febrero tiene 29 dias en los anios bisiestos */
+    if (mes == 2 && ((anio % 4 == 0 && anio % 100 != 0) || anio % 400 == 0)) {
+        dias_del_mes = 29;
+    }
+    return dia >= 1 && dia <= dias_del_mes;
 }
 
 
@@ -250,13 +260,13 @@ static int pedir_presentacion(void)
     return presentacion;
 }
 
-/* Convierte el texto a precio. Devuelve -1 si no es un numero mayor que 0 */
+/* Convierte el texto a precio. Devuelve -1 si no es un numero mayor que 0 o si es infinito */
 static double texto_a_precio(const char *texto)
 {
     char *fin;
     double precio = strtod(texto, &fin);
 
-    return (*fin == '\0' && precio > 0) ? precio : -1;
+    return (*fin == '\0' && precio > 0 && precio <= DBL_MAX) ? precio : -1;
 }
 
 /* Pide el precio hasta que sea un numero mayor que 0 */
@@ -275,17 +285,17 @@ static double pedir_precio(void)
     return precio;
 }
 
-/* Pide la cantidad hasta que sea un numero mayor o igual a 0 */
-static int pedir_cantidad(void)
+/* Pide la cantidad hasta que sea un numero entre 0 y el maximo permitido */
+static int pedir_cantidad(int maximo)
 {
     int cantidad;
 
     do {
         cantidad = leer_entero("Cantidad del lote: ");
-        if (cantidad < 0) {
-            printf("La cantidad debe ser un numero mayor o igual a 0.\n");
+        if (cantidad < 0 || cantidad > maximo) {
+            printf("La cantidad debe ser un numero entero entre 0 y %d.\n", maximo);
         }
-    } while (cantidad < 0);
+    } while (cantidad < 0 || cantidad > maximo);
     return cantidad;
 }
 
@@ -370,7 +380,7 @@ static int agregar_lote(Medicamento *medicamento, Lista *proveedores)
         return 0;
     }
     pedir_fecha(lote->fecha_caducidad);
-    lote->cantidad = pedir_cantidad();
+    lote->cantidad = pedir_cantidad(MAX_UNIDADES - medicamento->cantidad_existente);
 
     if (!lista_agregar_final(medicamento->lista_lotes, lote->codigo_lote, lote)) {
         printf("No se pudo agregar el lote.\n");
@@ -382,12 +392,12 @@ static int agregar_lote(Medicamento *medicamento, Lista *proveedores)
     return 1;
 }
 
-/* Pregunta si se desea agregar otro lote (s/n) */
-static int desea_otro_lote(void)
+/* Hace una pregunta de si o no. Devuelve 1 si la respuesta es s */
+static int confirmar(const char *mensaje)
 {
     char respuesta[10];
 
-    leer_texto("Desea agregar otro lote? (s/n): ", respuesta, sizeof(respuesta));
+    leer_texto(mensaje, respuesta, sizeof(respuesta));
     return strcmp(respuesta, "s") == 0 || strcmp(respuesta, "S") == 0;
 }
 
@@ -442,7 +452,15 @@ void registrar_medicamento(Abb *arbol, Lista *proveedores)
     printf("Debe registrar al menos un lote.\n");
     do {
         agregar_lote(medicamento, proveedores);
-    } while (medicamento->lista_lotes->cantidad == 0 || desea_otro_lote());
+        if (medicamento->lista_lotes->cantidad == 0 &&
+            !confirmar("Desea intentar de nuevo con el lote? (s/n): ")) {
+            printf("Registro cancelado: el medicamento necesita al menos un lote.\n");
+            lista_liberar(medicamento->lista_lotes);
+            free(medicamento);
+            return;
+        }
+    } while (medicamento->lista_lotes->cantidad == 0 ||
+             confirmar("Desea agregar otro lote? (s/n): "));
 
     if (abb_insertar(arbol, medicamento->codigo_unico, medicamento)) {
         printf("Medicamento registrado correctamente.\n");
@@ -508,7 +526,7 @@ void modificar_medicamento(Abb *arbol, Lista *proveedores)
     if (strcmp(entrada, "s") == 0 || strcmp(entrada, "S") == 0) {
         do {
             agregar_lote(medicamento, proveedores);
-        } while (desea_otro_lote());
+        } while (confirmar("Desea agregar otro lote? (s/n): "));
     }
 
     printf("Estado actual: %s\n", medicamento->activo ? "Activo" : "Inactivo");

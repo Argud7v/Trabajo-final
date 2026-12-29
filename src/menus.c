@@ -1,4 +1,4 @@
-﻿/*
+/*
  * menus.c
  * Submenu de clientes: solo muestra las opciones y llama a las funciones de clientes.c.
  */
@@ -52,7 +52,7 @@ void menu_clientes(Abb *arbol, Cola *cola)
                 consultar_cliente(arbol);
                 break;
             case 3:
-                modificar_cliente(arbol);
+                modificar_cliente(arbol, cola);
                 break;
             case 4:
                 eliminar_cliente(arbol, cola);

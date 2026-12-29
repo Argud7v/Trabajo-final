@@ -1,0 +1,16 @@
+# Archivos que genera la compilacion
+*.exe
+*.o
+*.obj
+Makefile.win
+.vs/
+Debug/
+Release/
+x64/
+*.vcxproj.user
+
+# Reportes que genera el programa (los de muestra estan en ejemplos/)
+/top_medicamentos.txt
+/stock_minimo.txt
+/ingresos_ventas.txt
+/lotes_caducidad.txt

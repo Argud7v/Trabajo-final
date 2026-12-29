@@ -9,6 +9,8 @@
 
 #include "estructuras.h"
 
+#define MAX_UNIDADES 1000000    /* maximo de unidades por medicamento, sumando sus lotes */
+
 typedef struct Medicamento {
     char codigo_unico[4];       /* 3 digitos, por ejemplo "001" */
     char nombre_comercial[50];

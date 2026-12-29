@@ -1,4 +1,4 @@
-﻿/*
+/*
  * clientes.h
  * Tipo Cliente y funciones necesarias para guardarlo en el ABB.
  * La cedula es la clave del ABB (identificador unico).
@@ -33,7 +33,7 @@ struct Cola; /* definida en atencion.h */
 /* Operaciones CRUD sobre el ABB de clientes (usan la consola) */
 void registrar_cliente(Abb *arbol);
 void consultar_cliente(const Abb *arbol);
-void modificar_cliente(Abb *arbol);
+void modificar_cliente(Abb *arbol, struct Cola *cola);
 void eliminar_cliente(Abb *arbol, struct Cola *cola);
 void listar_clientes(const Abb *arbol);
 

@@ -1,0 +1,20 @@
+SISTEMA DE GESTION DE UNA FARMACIA
+Programacion II - Trabajo final
+
+COMO ABRIRLO (extraer primero todo el zip)
+- Dev-C++: abrir Farmacia.dev y presionar F11 (compilar y ejecutar).
+- Visual Studio: abrir Farmacia.sln y presionar Ctrl+F5.
+  Requiere la carga de trabajo "Desarrollo para el escritorio con C++".
+- Consola con gcc, desde esta carpeta:
+  gcc src/*.c -o Farmacia.exe
+
+CONTENIDO
+- src/         codigo fuente (.c)
+- include/     cabeceras (.h)
+- diagramas/   diagramas de las estructuras de datos
+- ejemplos/    datos de prueba y reportes generados con ellos
+
+NOTAS
+- Los datos se ingresan por teclado y se mantienen mientras el programa
+  esta abierto. Los datos de prueba estan en ejemplos/datos_ejemplo.txt.
+- Los reportes .txt se guardan en la carpeta desde la que se ejecuta.

@@ -1,4 +1,4 @@
-﻿/*
+/*
  * utilidades.c
  * Implementacion de las funciones de lectura y apoyo.
  */
@@ -9,6 +9,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <errno.h>
+#include <limits.h>
 #include "../include/utilidades.h"
 
 #ifdef _WIN32
@@ -54,13 +56,23 @@ void leer_texto(const char *mensaje, char *destino, int tamanio)
 int leer_entero(const char *mensaje)
 {
     char linea[50];
-    int valor;
+    char *fin;
+    long valor;
 
     leer_texto(mensaje, linea, sizeof(linea));
-    if (sscanf(linea, "%d", &valor) != 1) {
+    errno = 0;
+    valor = strtol(linea, &fin, 10);
+    if (fin == linea || errno == ERANGE || valor < INT_MIN || valor > INT_MAX) {
         return -1;
     }
-    return valor;
+    /* Despues del numero solo se permiten espacios: 2.7 o 1abc no son validos */
+    while (*fin == ' ' || *fin == '\t') {
+        fin++;
+    }
+    if (*fin != '\0') {
+        return -1;
+    }
+    return (int)valor;
 }
 
 void leer_texto_obligatorio(const char *mensaje, char *destino, int tamanio)
