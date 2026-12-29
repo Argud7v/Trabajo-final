@@ -38,7 +38,7 @@ static void escribir(FILE *archivo, const char *formato, ...)
     va_end(datos);
 }
 
-/* Crea el archivo del reporte y escribe su titulo. Devuelve NULL si no se pudo crear */
+/* Crea el archivo del reporte y escribe en el su titulo (en pantalla va el arte ASCII). Devuelve NULL si no se pudo crear */
 static FILE *abrir_reporte(const char *nombre_archivo, const char *titulo)
 {
     char hoy[11];
@@ -50,7 +50,7 @@ static FILE *abrir_reporte(const char *nombre_archivo, const char *titulo)
     }
     fecha_actual(hoy);
     printf("\n");
-    escribir(archivo, "--- %s ---\n", titulo);
+    fprintf(archivo, "--- %s ---\n", titulo);
     escribir(archivo, "Fecha del reporte: %s\n\n", hoy);
     return archivo;
 }
@@ -152,6 +152,15 @@ void reporte_top_medicamentos(const Abb *arbol_clientes)
     char codigo[4];
     int puesto;
 
+    printf("\n");
+    printf("  +----------------------------------------------------------------+\n");
+    printf("  |        ___       _                                             |\n");
+    printf("  |         | _ ._  |_  |\\/| _  _|o _ _.._ _  _ .__|_ _  _         |\n");
+    printf("  |         |(_)|_)  _) |  |(/_(_||(_(_|| | |(/_| ||_(_)_>         |\n");
+    printf("  |             |                                                  |\n");
+    printf("  |                ._ _  _. _ \\  /_ ._  _|o _| _  _                |\n");
+    printf("  |                | | |(_|_>  \\/(/_| |(_||(_|(_)_>                |\n");
+    printf("  +----------------------------------------------------------------+\n");
     vendidos = lista_crear();
     if (vendidos == NULL || !sumar_vendidos(arbol_clientes->raiz, vendidos)) {
         printf("No hay memoria disponible.\n");
@@ -205,8 +214,18 @@ static int escribir_stock_bajo(const NodoAbb *raiz, FILE *archivo)
 void reporte_stock_minimo(const Abb *arbol_medicamentos)
 {
     const char *nombre_archivo = "stock_minimo.txt";
-    FILE *archivo = abrir_reporte(nombre_archivo, "MEDICAMENTOS CON STOCK INFERIOR AL MINIMO");
+    FILE *archivo;
 
+    printf("\n");
+    printf("  +----------------------------------------------------------------+\n");
+    printf("  |                                                 __             |\n");
+    printf("  |    |\\/| _  _|o _ _.._ _  _ .__|_ _  _  _ _ ._  (__|_ _  _|     |\n");
+    printf("  |    |  |(/_(_||(_(_|| | |(/_| ||_(_)_> (_(_)| | __)|_(_)(_|<    |\n");
+    printf("  |           ___    _                                             |\n");
+    printf("  |            | .__|__ ._o _ ._  _.| |\\/|o._ o._ _  _             |\n");
+    printf("  |           _|_| ||(/_| |(_)|  (_|| |  ||| ||| | |(_)            |\n");
+    printf("  +----------------------------------------------------------------+\n");
+    archivo = abrir_reporte(nombre_archivo, "MEDICAMENTOS CON STOCK INFERIOR AL MINIMO");
     if (archivo == NULL) {
         return;
     }
@@ -249,6 +268,13 @@ void reporte_ingresos(const Abb *arbol_clientes)
     int numero_ventas = 0;
     double ingresos;
 
+    printf("\n");
+    printf("  +----------------------------------------------------------------+\n");
+    printf("  |         ___                                                    |\n");
+    printf("  |          | ._  _ .__  _ _  _ ._  _ ._ \\  /_ .__|_ _. _         |\n");
+    printf("  |         _|_| |(_||(/__>(_)_> |_)(_)|   \\/(/_| ||_(_|_>         |\n");
+    printf("  |                _|            |                                 |\n");
+    printf("  +----------------------------------------------------------------+\n");
     pedir_fecha_reporte("Fecha inicial (dd/mm/aaaa): ", desde);
     pedir_fecha_reporte("Fecha final (dd/mm/aaaa): ", hasta);
     if (fecha_a_numero(desde) > fecha_a_numero(hasta)) {
@@ -302,8 +328,19 @@ static int escribir_lotes(const NodoAbb *raiz, FILE *archivo, int caducados)
 void reporte_caducidad(const Abb *arbol_medicamentos)
 {
     const char *nombre_archivo = "lotes_caducidad.txt";
-    FILE *archivo = abrir_reporte(nombre_archivo, "LOTES CADUCADOS Y PROXIMOS A CADUCAR");
+    FILE *archivo;
 
+    printf("\n");
+    printf("  +----------------------------------------------------------------+\n");
+    printf("  |                          _                                     |\n");
+    printf("  |            |  __|_ _  _ /  _. _|    _ _. _| _  _               |\n");
+    printf("  |            |_(_)|_(/__> \\_(_|(_||_|(_(_|(_|(_)_> \\/            |\n");
+    printf("  |                                                  /             |\n");
+    printf("  |           _                        _                           |\n");
+    printf("  |          |_).__   o._ _  _  _  _. /  _. _|    _ _.._           |\n");
+    printf("  |          |  |(_)><|| | |(_)_> (_| \\_(_|(_||_|(_(_||            |\n");
+    printf("  +----------------------------------------------------------------+\n");
+    archivo = abrir_reporte(nombre_archivo, "LOTES CADUCADOS Y PROXIMOS A CADUCAR");
     if (archivo == NULL) {
         return;
     }

@@ -45,6 +45,7 @@ int main(void)
     }
 
     do {
+        limpiarPantalla();
         printf("\n");
         printf("  +======================================================================================+\n");
         printf("  |                                                                                      |\n");
@@ -89,6 +90,7 @@ int main(void)
                 break;
             default:
                 printf("Opción no válida.\n");
+                pausar();
         }
     } while (opcion != 0);
 

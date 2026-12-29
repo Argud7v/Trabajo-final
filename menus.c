@@ -20,6 +20,7 @@ void menu_clientes(Abb *arbol, Cola *cola)
     int opcion;
 
     do {
+        limpiarPantalla();
         printf("\n");
         printf("  +================================================================+\n");
         printf("  |                                                                |\n");
@@ -76,6 +77,7 @@ void menu_medicamentos(Abb *arbol, const Abb *arbol_clientes, Lista *proveedores
     int opcion;
 
     do {
+        limpiarPantalla();
         printf("\n");
         printf("  +======================================================================+\n");
         printf("  |                                                                      |\n");
@@ -134,6 +136,7 @@ void menu_atencion_cliente(Abb *arbol_clientes, Abb *arbol_medicamentos, Cola *c
     Cliente *cliente_atendido;
 
     do {
+        limpiarPantalla();
         printf("\n");
         printf("  +================================================================+\n");
         printf("  |                                                                |\n");
@@ -169,6 +172,7 @@ void menu_atencion_cliente(Abb *arbol_clientes, Abb *arbol_medicamentos, Cola *c
                     printf("No hay clientes en la cola.\n");
                 } else {
                     printf("\nAtendiendo a: %s (%s)\n", cliente_atendido->nombre, cliente_atendido->cedula);
+                    pausar();
                     menu_ventas(arbol_clientes, arbol_medicamentos, cliente_atendido);
                 }
                 break;
@@ -198,6 +202,7 @@ void menu_ventas(Abb *arbol_clientes, Abb *arbol_medicamentos, Cliente *cliente)
     int opcion;
 
     do {
+        limpiarPantalla();
         printf("\n");
         printf("  +================================================================+\n");
         printf("  |                                                                |\n");
@@ -259,6 +264,7 @@ void menu_estadisticas(const Abb *arbol_clientes, const Abb *arbol_medicamentos)
     int opcion;
 
     do {
+        limpiarPantalla();
         printf("\n");
         printf("  +================================================================+\n");
         printf("  |                                                                |\n");
