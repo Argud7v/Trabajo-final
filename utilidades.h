@@ -28,6 +28,6 @@ int fecha_a_numero(const char *fecha);
 void pausar(void);
 
 /*Limpia la pantalla para que no se amontone el texto*/
-void limpiarPantalla()
+void limpiarPantalla();
 
 #endif
