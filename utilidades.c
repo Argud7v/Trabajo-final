@@ -96,3 +96,12 @@ void pausar(void)
     printf("\nPresione Enter para continuar...");
     leer_texto("", basura, sizeof(basura));
 }
+
+void limpiarPantalla()
+{
+    #ifdef _WIN32
+        system("cls");
+    #else
+        system("clear");
+    #endif
+}
