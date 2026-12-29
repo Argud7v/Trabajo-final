@@ -27,4 +27,7 @@ int fecha_a_numero(const char *fecha);
 /* Espera a que el usuario presione Enter */
 void pausar(void);
 
+/*Limpia la pantalla para que no se amontone el texto*/
+void limpiarPantalla();
+
 #endif
