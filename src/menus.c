@@ -6,13 +6,13 @@
 #define _CRT_SECURE_NO_WARNINGS
 
 #include <stdio.h>
-#include "menus.h"
-#include "clientes.h"
-#include "utilidades.h"
-#include "medicamentos.h"
-#include "atencion.h"
-#include "ventas.h"
-#include "stats.h"
+#include "../include/menus.h"
+#include "../include/clientes.h"
+#include "../include/utilidades.h"
+#include "../include/medicamentos.h"
+#include "../include/atencion.h"
+#include "../include/ventas.h"
+#include "../include/stats.h"
 
 
 void menu_clientes(Abb *arbol, Cola *cola)

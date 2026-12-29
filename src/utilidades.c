@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include "utilidades.h"
+#include "../include/utilidades.h"
 
 #ifdef _WIN32
 #include <windows.h>

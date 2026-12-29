@@ -8,10 +8,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "clientes.h"
-#include "medicamentos.h"
-#include "utilidades.h"
-#include "ventas.h"
+#include "../include/clientes.h"
+#include "../include/medicamentos.h"
+#include "../include/utilidades.h"
+#include "../include/ventas.h"
 
 /* Contador para el numero de venta (001, 002, ...) */
 static int contador_ventas = 0;

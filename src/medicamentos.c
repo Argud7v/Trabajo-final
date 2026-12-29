@@ -9,9 +9,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#include "medicamentos.h"
-#include "utilidades.h"
-#include "ventas.h"
+#include "../include/medicamentos.h"
+#include "../include/utilidades.h"
+#include "../include/ventas.h"
 
 /* Devuelve el nombre de la presentacion segun su numero */
 static const char *texto_presentacion(int presentacion)

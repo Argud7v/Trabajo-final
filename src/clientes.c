@@ -9,10 +9,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#include "clientes.h"
-#include "utilidades.h"
-#include "atencion.h"
-#include "ventas.h"
+#include "../include/clientes.h"
+#include "../include/utilidades.h"
+#include "../include/atencion.h"
+#include "../include/ventas.h"
 
 void cliente_mostrar(const void *dato)
 {

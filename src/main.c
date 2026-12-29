@@ -6,12 +6,12 @@
 #define _CRT_SECURE_NO_WARNINGS
 
 #include <stdio.h>
-#include "estructuras.h"
-#include "clientes.h"
-#include "menus.h"
-#include "utilidades.h"
-#include "medicamentos.h"
-#include "atencion.h"
+#include "../include/estructuras.h"
+#include "../include/clientes.h"
+#include "../include/menus.h"
+#include "../include/utilidades.h"
+#include "../include/medicamentos.h"
+#include "../include/atencion.h"
 
 int main(void)
 {

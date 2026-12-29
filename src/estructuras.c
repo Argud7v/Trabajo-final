@@ -7,7 +7,7 @@
 
 #include <stdlib.h>
 #include <string.h>
-#include "estructuras.h"
+#include "../include/estructuras.h"
 
 /* ================= ABB ================= */
 

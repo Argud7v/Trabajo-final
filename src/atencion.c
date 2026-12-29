@@ -3,10 +3,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "estructuras.h"
-#include "clientes.h"
-#include "utilidades.h"
-#include "atencion.h"
+#include "../include/estructuras.h"
+#include "../include/clientes.h"
+#include "../include/utilidades.h"
+#include "../include/atencion.h"
 
 
 Cola *cola_crear(void) {
